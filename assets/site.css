@@ -95,6 +95,8 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
   object-fit: contain;
   object-position: left center;
 }
+/* 封面是整幅画（不是白底稿）时：放宽高度，让画铺满版心，右边不留一大块白（2026-12-08 换成片头图时加的） */
+.hero-full .hero-art img { max-height: 80vh; }
 .hero-text {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
