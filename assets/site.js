@@ -60,7 +60,7 @@
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) e.target.play().catch(() => {});
+          if (e.isIntersecting && e.intersectionRatio >= 0.35) e.target.play().catch(() => {});
           else e.target.pause();
         }),
       { threshold: 0.35 },
@@ -72,3 +72,176 @@
     v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause())),
   );
 })();
+
+// Decks: a row of big pictures that slides sideways (arrows, drag, swipe, arrow keys).
+document.querySelectorAll('.deck').forEach((deck) => {
+  const track = deck.querySelector('.deck-track');
+  const slides = [...track.children];
+  const count = deck.querySelector('.deck-count');
+  const prev = deck.querySelector('.deck-prev');
+  const next = deck.querySelector('.deck-next');
+  const last = slides.length - 1;
+  if (last < 1) return;
+  deck.classList.add('ready');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // Leave room after the last picture, so every picture has its own resting place at the left edge
+  // and the counter, the arrows and the keys all count the same thing.
+  const fit = () => {
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.style.setProperty('--tail', `${Math.max(0, track.clientWidth - slides[last].offsetWidth - gap)}px`);
+  };
+  // The picture whose left edge is nearest the left edge of the row.
+  const at = () => {
+    let best = 0;
+    let dist = Infinity;
+    slides.forEach((s, i) => {
+      const d = Math.abs(s.offsetLeft - track.scrollLeft);
+      if (d < dist) [best, dist] = [i, d];
+    });
+    return best;
+  };
+  // While a picture is still gliding into place, count from where it is going, so quick presses each move one picture.
+  let target = null;
+  let settle = 0;
+  const cur = () => target ?? at();
+  let near = false; // the row is on screen or close to it
+  let keep = 0; // the picture to keep in front when the width changes
+  const sync = () => {
+    const i = at();
+    keep = target ?? i;
+    const text = `${i + 1} / ${slides.length}`;
+    if (count.textContent !== text) count.textContent = text;
+    prev.disabled = i === 0;
+    next.disabled = i === last;
+    // Fetch the next few pictures before they slide in.
+    if (near) slides.slice(i, i + 4).forEach((s) => s.querySelector('img[loading="lazy"]')?.setAttribute('loading', 'eager'));
+  };
+  const go = (i, smooth = true) => {
+    const to = Math.max(0, Math.min(last, i));
+    const left = slides[to].offsetLeft;
+    if (Math.abs(track.scrollLeft - left) < 2) {
+      target = null;
+      track.classList.remove('free');
+      sync();
+      return to;
+    }
+    target = to;
+    track.scrollTo({ left, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+    return to;
+  };
+  let tick = 0;
+  const rest = () => {
+    if (down?.dragging) return; // a pause in the middle of a drag is not the end of it
+    target = null;
+    track.classList.remove('free');
+    sync();
+  };
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(tick);
+    tick = requestAnimationFrame(sync);
+    clearTimeout(settle);
+    settle = setTimeout(rest, 160);
+  });
+  track.addEventListener('scrollend', rest);
+  prev.addEventListener('click', () => go(cur() - 1));
+  next.addEventListener('click', () => go(cur() + 1));
+  track.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const to = go(e.key === 'Home' ? 0 : e.key === 'End' ? last : cur() + step);
+    // If a picture's link has the focus, move the focus with the row, so Enter opens the picture now in front.
+    if (document.activeElement !== track && track.contains(document.activeElement)) slides[to].querySelector('a')?.focus({ preventScroll: true });
+  });
+  // Drag with the mouse; a drag must not open the viewer.
+  let down = null;
+  let moved = false;
+  const drop = () => {
+    if (!down) return;
+    const dx = track.scrollLeft - down.left;
+    const dragged = down.dragging;
+    if (dragged && track.hasPointerCapture?.(down.id)) track.releasePointerCapture(down.id);
+    down = null;
+    if (!dragged) return;
+    // Only the click that ends this drag is swallowed.
+    setTimeout(() => (moved = false), 0);
+    // Settle on the neighbour in the direction of the drag once it has gone a little way.
+    // Snapping stays off ("free") until the row has come to rest, or it would jump back before it glides on.
+    let i = at();
+    if (dx > 40 && slides[i].offsetLeft < track.scrollLeft) i += 1;
+    if (dx < -40 && slides[i].offsetLeft > track.scrollLeft) i -= 1;
+    track.classList.add('free');
+    track.classList.remove('dragging');
+    go(i);
+  };
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = { x: e.clientX, left: track.scrollLeft, id: e.pointerId, dragging: false };
+    moved = false;
+    target = null;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    if (!(e.buttons & 1)) return drop();
+    const dx = e.clientX - down.x;
+    if (!down.dragging && Math.abs(dx) > 6) {
+      down.dragging = true;
+      moved = true;
+      track.classList.add('dragging', 'free');
+      try {
+        track.setPointerCapture(down.id);
+      } catch {}
+    }
+    if (down.dragging) track.scrollLeft = down.left - dx;
+  });
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+  window.addEventListener('blur', drop);
+  track.addEventListener('lostpointercapture', drop);
+  track.addEventListener('dragstart', (e) => e.preventDefault());
+  track.addEventListener(
+    'click',
+    (e) => {
+      if (!moved) return;
+      moved = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
+  // A new width (window resized, phone turned): keep the same picture in front.
+  // The pictures' width follows the window's height as well as its width, so compare both.
+  const size = () => `${track.clientWidth}:${slides[0].offsetWidth}:${slides[last].offsetWidth}`;
+  let width = '';
+  const refit = () => {
+    if (size() === width) return;
+    width = size();
+    const front = keep;
+    fit();
+    if (!down) {
+      target = null;
+      track.scrollLeft = slides[front].offsetLeft;
+    }
+    sync();
+  };
+  fit();
+  width = size();
+  sync();
+  if ('ResizeObserver' in window) new ResizeObserver(refit).observe(track);
+  window.addEventListener('resize', refit);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near = true;
+        sync();
+        io.disconnect();
+      },
+      { rootMargin: '300px' },
+    );
+    io.observe(deck);
+  } else {
+    near = true;
+    sync();
+  }
+});

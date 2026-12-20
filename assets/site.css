@@ -236,6 +236,39 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
 .item a.zoom { display: block; cursor: zoom-in; }
 .item figcaption { margin-top: 6px; color: var(--soft); font-size: 0.86rem; line-height: 1.35; }
 
+/* Deck: pictures at one height in a row that slides sideways. The first is usually the whole sheet, the rest are its pictures one by one. */
+.deck { margin-top: 20px; }
+.row + .deck,
+.deck + .row,
+.deck + .deck { margin-top: clamp(28px, 4vw, 52px); }
+.deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; margin-bottom: 8px; color: var(--soft); font-size: 0.86rem; }
+.deck-nav { display: none; align-items: center; gap: 10px; flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.deck.ready .deck-nav { display: inline-flex; }
+.deck-count { min-width: 4.2em; text-align: center; }
+.deck-nav button { font: inherit; line-height: 1; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; width: 34px; height: 34px; padding: 0; cursor: pointer; }
+.deck-nav button:hover:not(:disabled) { border-color: var(--ink); }
+.deck-nav button:disabled { opacity: 0.35; cursor: default; }
+.deck-track {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding-bottom: 12px;
+}
+/* Room after the last picture, so that it can also come to rest at the left edge (the script sets --tail). */
+.deck-track::after { content: ''; flex: 0 0 var(--tail, 0px); }
+.deck-track:focus-visible { outline: 2px solid var(--echo); outline-offset: 4px; }
+.deck-track.dragging { cursor: grabbing; user-select: none; }
+.deck-track.dragging, .deck-track.free { scroll-snap-type: none; }
+.deck-track.dragging a.zoom { cursor: grabbing; }
+.deck-track > .item { flex: 0 0 auto; width: min(92%, calc(var(--dh, 72vh) * var(--r))); scroll-snap-align: start; }
+.deck-track > .item img { width: 100%; max-height: none; outline: 1px solid var(--line); outline-offset: -1px; -webkit-user-drag: none; user-select: none; }
+
 /* Sketchbook: figures set out one by one, each taking about the same area, feet on one line. */
 .flow {
   --fs: clamp(170px, 18.5vw, 262px);
@@ -371,6 +404,8 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
   .steps { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 8px; }
   .steps > .item { flex: 0 0 78%; width: auto; scroll-snap-align: start; }
   .steps .item img { width: 100%; max-height: none; }
+  .deck-track > .item { width: min(86%, calc(min(var(--dh, 72vh), 62vh) * var(--r))); }
+  .deck-bar { align-items: flex-end; }
   .site-foot .foot-note { margin-left: 0; flex-basis: 100%; }
   .viewer[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
   .viewer-close { grid-column: 2; }
