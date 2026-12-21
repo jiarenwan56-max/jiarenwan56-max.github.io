@@ -97,6 +97,28 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
 }
 /* 封面是整幅画（不是白底稿）时：放宽高度，让画铺满版心，右边不留一大块白（2026-12-08 换成片头图时加的） */
 .hero-full .hero-art img { max-height: 80vh; }
+/* 封面是视频（12-21 前三镜成片）：和整幅画一样铺满版心，最高 80% 屏高 */
+/* 宽度跟着屏高走（最高 80% 屏高、按画面比例算宽），窗口矮时整段等比缩小、靠左，不在两边露深色条 */
+.hero-video { width: min(100%, calc(80vh * var(--r, 1.7778))); }
+.hero-video video { display: block; width: 100%; height: auto; background: #1f2a35; }
+/* 封面上的播放按钮（12-21）：没点之前不露播放条，只在画面正中放一个圆按钮，下面一行小字说有声音 */
+.cover-wrap { position: relative; }
+.play-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; color: #ece7dc; font: inherit; }
+.play-dot { position: relative; width: clamp(56px, 7vw, 88px); aspect-ratio: 1; border-radius: 50%;
+  background: rgba(16, 24, 30, 0.42); box-shadow: inset 0 0 0 1.5px rgba(236, 231, 220, 0.85); transition: background 0.2s, transform 0.2s; }
+.play-dot::after { content: ''; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%);
+  border-style: solid; border-width: 0.62em 0 0.62em 1.05em; border-color: transparent transparent transparent #ece7dc; font-size: clamp(13px, 1.5vw, 19px); }
+.play-word { font-size: clamp(0.66rem, 0.9vw, 0.8rem); letter-spacing: 0.28em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+.play-cover:hover .play-dot, .play-cover:focus-visible .play-dot { background: rgba(16, 24, 30, 0.62); transform: scale(1.06); }
+.play-cover:focus-visible { outline: 2px solid #ece7dc; outline-offset: -6px; }
+/* 手机上画面矮，竖着叠会压到片名下那行小字：按钮缩小，字挪到右边 */
+@media (max-width: 719px) {
+  .play-cover { flex-direction: row; gap: 10px; }
+  .play-dot { width: 44px; }
+  .play-dot::after { font-size: 11px; }
+  .play-word { font-size: 0.62rem; letter-spacing: 0.22em; }
+}
 .hero-text {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

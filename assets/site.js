@@ -67,6 +67,27 @@
     );
     loops.forEach((v) => io.observe(v));
   }
+  // A film with a cover (the Father film, 12-21): until it is played, show one centred play button instead of the
+  // native control bar, which would hide the bottom of the picture. Without JS the native controls stay.
+  document.querySelectorAll('video[data-cover]').forEach((v) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'cover-wrap';
+    v.parentNode.insertBefore(wrap, v);
+    wrap.appendChild(v);
+    v.controls = false;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'play-cover';
+    b.setAttribute('aria-label', 'Play the film, with sound');
+    b.innerHTML = '<span class="play-dot" aria-hidden="true"></span><span class="play-word" aria-hidden="true">Play \u00b7 sound on</span>';
+    wrap.appendChild(b);
+    b.addEventListener('click', () => {
+      b.remove();
+      v.controls = true;
+      v.play().catch(() => {});
+      v.focus({ preventScroll: true });
+    });
+  });
   const films = [...document.querySelectorAll('video:not([data-loop])')];
   films.forEach((v) =>
     v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause())),
