@@ -1,0 +1,113 @@
+/* Home page only (2026-12-26). One loud face for names (League Gothic), one quiet sans for everything small (Archivo).
+   First screen: one film at a time. Father opens under the big name and he stands in front of the letters. */
+:root{--ink:#1f2a35;--soft:#5d6875;--line:#dfe3e8;--echo:#c0392b;--cream:#f0eadc;--g:clamp(16px,2.2vw,40px);--gap:4px;--bar:58px;
+  --loud:"League Gothic",Impact,"Arial Narrow","Noto Sans SC","Microsoft YaHei",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 .94rem/1.4 Archivo,"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}p,h1{margin:0}img,video{display:block}
+:focus-visible{outline:3px solid var(--echo);outline-offset:-3px}
+.zh{font-weight:400;opacity:.72;margin-left:.45em}
+.skip{position:absolute;left:-999px;top:0;z-index:20;background:var(--ink);color:#fff;padding:10px 16px}.skip:focus{left:0}
+
+/* ---- first screen ---- */
+.stage{height:100svh;min-height:480px;display:flex;flex-direction:column}
+.screen{flex:1;position:relative;min-height:0;overflow:hidden;background:#10181e;container-type:size}
+.film{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden}
+.film.was-on{opacity:1;visibility:visible}
+.film.is-on{opacity:1;visibility:visible;transition:opacity .28s;z-index:1}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}
+.film:not(.father){top:var(--bar)}
+.film-name{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 12px;color:#fff;font:400 1.6rem/1.1 var(--loud);text-transform:uppercase;letter-spacing:.005em;background:linear-gradient(transparent,rgba(8,14,20,.62))}
+.film-name .zh{opacity:.9}
+.film-name .zh,.cue .zh{font-size:.72em;letter-spacing:.04em;vertical-align:.06em}
+.film-name small{display:none}
+.screen .film-name{display:none}
+
+/* The painting is sized from the name, so that on every screen the father stands in front of the right leg of the A.
+   --a  his head, from the left edge of the painting   --b  where the letters stand, up from its bottom edge (both in painting widths)
+   --c  the leg of the A, from the left margin         --cap height of the capitals                         (both in font sizes)   */
+.stage{--a:.1855;--b:.126;--c:.689;--cap:.734;--H:100cqh;--air:calc(var(--bar) + 2cqh);
+  --F:min(calc((100cqw - 2*var(--g))/3.124),
+          calc((var(--H) - var(--air) - var(--g)*var(--b)/var(--a))/(var(--b)*var(--c)/var(--a) + var(--cap))),
+          calc((var(--H) - var(--air) - 100cqw*var(--b))/var(--cap)),
+          calc((var(--H)*(1 - var(--b)*16/9) - var(--air))/var(--cap)));
+  --leg:calc(var(--g) + var(--c)*var(--F));
+  --w:max(100cqw,calc(var(--H)*16/9),calc(var(--leg)/var(--a)));
+  --x:max(calc(100cqw - var(--w)),min(0px,calc(var(--leg) - var(--a)*var(--w))))}
+.father img,.front{position:absolute;max-width:none;width:var(--w);height:auto;aspect-ratio:16/9;left:var(--x);top:calc(var(--H) - var(--w)*9/16)}
+.front{z-index:4;pointer-events:none;transition:opacity .28s}
+.name{position:absolute;z-index:3;font:400 1rem/1 var(--loud);letter-spacing:-.012em;white-space:nowrap;color:var(--cream);pointer-events:none;transition:opacity .28s}
+h1.name{font-size:var(--F);left:calc(var(--g) - .006em);top:calc(var(--H) - var(--b)*var(--w) - .866em)}
+.name a{pointer-events:auto;display:block}
+.aside{display:none}
+
+.over{position:absolute;z-index:5;inset:0 0 auto;height:var(--bar);padding:0 var(--g);display:flex;align-items:center;gap:22px;white-space:nowrap;background:#fff;transition:background .28s,color .28s}
+.who{font:400 1.75rem/1 var(--loud)}
+.role{color:var(--soft);font-size:.88rem}
+.over nav{margin-left:auto;display:flex;gap:clamp(16px,2vw,32px)}
+.over nav a{border-bottom:2px solid transparent;padding:2px 0}
+.over nav a[aria-current],.over nav a:hover{border-color:var(--echo)}
+/* while Father is on: the bar lies on the painting. When another film plays, the big name steps aside and nothing covers the picture. */
+.screen:has(.father.is-on) .over{background:none;color:var(--cream)}
+.screen:has(.father.is-on) .over .role{color:inherit}
+.screen:has(.father.is-on) .over .who{display:none}
+.screen:has(.father.is-on) .over nav a[aria-current],.screen:has(.father.is-on) .over nav a:hover{border-color:currentColor}
+.screen:not(:has(.father.is-on)) :is(h1.name,.front){opacity:0;visibility:hidden}
+
+.cues{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);padding:0 var(--g)}
+.cue{position:relative;padding:16px 0 18px;color:#75808b;transition:color .2s;min-width:0}
+.cue i{position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
+.cue i::after{content:"";position:absolute;inset:0;background:var(--echo);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.cue b{display:block;font:400 clamp(1.7rem,2.3vw,2.7rem)/1 var(--loud);text-transform:uppercase;letter-spacing:.005em}
+.cue .by{display:block;font-size:.8rem;margin-top:4px;color:var(--soft);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cue.is-on,.cue:hover{color:var(--ink)}
+.cue.is-on .by{opacity:1}
+.cue:not(.is-on) i::after{transform:scaleX(0)}
+@media (max-width:1100px){.cue .by{white-space:normal;min-height:2.8em}}
+
+/* ultrawide: the films keep their whole frame on the right, the name takes the space beside them */
+@media (min-aspect-ratio:9/4) and (min-width:720px){
+  .film:not(.father){left:auto;right:0;aspect-ratio:2.1;box-shadow:0 0 0 100vw #fff}
+  .aside{display:block;left:var(--g);top:calc(var(--bar) + 3cqh);line-height:.84;font-size:min(15.5cqw,50cqh);color:var(--ink);opacity:0}
+  .screen:not(:has(.father.is-on)) .aside{opacity:1}
+  .over .who{display:none}
+  .cue b{font-size:1.9rem}.cue .by,.over nav,.role{font-size:1rem}
+}
+/* upright tablets: the painting is wide, so the first screen is not stretched to full height */
+@media (max-aspect-ratio:1/1) and (min-width:720px){.stage{height:86vw}}
+
+/* ---- the other work: pictures touch, titles on hover ---- */
+.wall{display:grid;gap:var(--gap)}
+.row{display:flex;gap:var(--gap)}
+.tile{position:relative;flex:var(--r) 1 0;min-width:0;overflow:hidden}
+.tile img{width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover;transition:transform .5s}
+.tile:hover img{transform:scale(1.015)}
+.tile .film-name{opacity:0;transition:opacity .2s}
+.tile:hover .film-name,.tile:focus-visible .film-name{opacity:1}
+.paper .film-name{color:var(--ink);background:none}
+
+.foot{padding:clamp(48px,7vw,110px) var(--g) clamp(60px,6vw,90px);display:flex;flex-wrap:wrap;gap:24px 60px;align-items:end;justify-content:space-between}
+.ask{font:400 clamp(2rem,3.4vw,4.4rem)/1 var(--loud);text-transform:uppercase;max-width:24em;text-wrap:balance}
+.foot a{border-bottom:2px solid var(--line);margin-right:26px}.foot a:hover{border-color:var(--echo)}
+.foot .note{flex-basis:100%;color:var(--soft);font-size:.8rem;max-width:78ch}
+
+@media (hover:none){.tile .film-name{opacity:1}}
+@media (max-width:719px){
+  .stage{display:block;height:auto;min-height:0;--H:84cqw;--air:52px}
+  .screen{container-type:inline-size;background:none}
+  .film,.film:not(.father){position:relative;inset:auto;top:auto;display:block;opacity:1;visibility:visible;aspect-ratio:16/9;margin-bottom:var(--gap)}
+  .film.father{aspect-ratio:100/84}
+  /* On a phone every film's title sits under its picture: nothing covers his feet, the fire or the star */
+  .screen .film{overflow:visible;margin-bottom:68px}
+  .screen .film .film-name{top:100%;bottom:auto;padding:10px 12px 0;color:var(--ink);background:none}
+  .screen:not(:has(.father.is-on)) :is(h1.name,.front){opacity:1;visibility:visible}
+  .screen .film-name{display:block}
+  .film-name,.tile .film-name{opacity:1;font-size:1.35rem;padding:28px 12px 9px}
+  .screen .film-name small{display:block;margin-top:5px;font:400 .74rem/1.3 Archivo,Arial,sans-serif;text-transform:none;letter-spacing:0;opacity:.88}
+  .paper{padding-bottom:38px;background:#fff9e1}.paper .film-name{padding-top:0}
+  .cues,.over .role,.over .who{display:none!important}
+  .over{--bar:52px;background:none;color:var(--cream)}.over nav{margin-left:0;gap:20px}
+  .row{flex-wrap:wrap}.tile{flex:1 1 40%}.row .tile img{aspect-ratio:16/9}.row .tile:only-child img{aspect-ratio:var(--r)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
