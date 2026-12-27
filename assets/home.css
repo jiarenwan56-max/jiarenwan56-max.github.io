@@ -17,7 +17,8 @@ a{color:inherit;text-decoration:none}p,h1{margin:0}img,video{display:block}
 .film.was-on{opacity:1;visibility:visible}
 .film.is-on{opacity:1;visibility:visible;transition:opacity .28s;z-index:1}
 .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}
-.film:not(.father){top:var(--bar)}
+.film:not(.father){background:#fff}
+.film:not(.father) video{top:var(--bar);height:calc(100% - var(--bar))}
 .film-name{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 12px;color:#fff;font:400 1.6rem/1.1 var(--loud);text-transform:uppercase;letter-spacing:.005em;background:linear-gradient(transparent,rgba(8,14,20,.62))}
 .film-name .zh{opacity:.9}
 .film-name .zh,.cue .zh{font-size:.72em;letter-spacing:.04em;vertical-align:.06em}
@@ -39,10 +40,11 @@ a{color:inherit;text-decoration:none}p,h1{margin:0}img,video{display:block}
 .front{z-index:4;pointer-events:none;transition:opacity .28s}
 .name{position:absolute;z-index:3;font:400 1rem/1 var(--loud);letter-spacing:-.012em;white-space:nowrap;color:var(--cream);pointer-events:none;transition:opacity .28s}
 h1.name{font-size:var(--F);left:calc(var(--g) - .006em);top:calc(var(--H) - var(--b)*var(--w) - .866em)}
-.name a{pointer-events:auto;display:block}
 .aside{display:none}
 
 .over{position:absolute;z-index:5;inset:0 0 auto;height:var(--bar);padding:0 var(--g);display:flex;align-items:center;gap:22px;white-space:nowrap;background:#fff;transition:background .28s,color .28s}
+/* The names are not links (2026-12-26, his call): a click anywhere on the first screen opens the film that is on. Only the menu catches its own clicks. */
+.over{pointer-events:none}.over nav{pointer-events:auto}
 .who{font:400 1.75rem/1 var(--loud)}
 .role{color:var(--soft);font-size:.88rem}
 .over nav{margin-left:auto;display:flex;gap:clamp(16px,2vw,32px)}
@@ -68,7 +70,7 @@ h1.name{font-size:var(--F);left:calc(var(--g) - .006em);top:calc(var(--H) - var(
 
 /* ultrawide: the films keep their whole frame on the right, the name takes the space beside them */
 @media (min-aspect-ratio:9/4) and (min-width:720px){
-  .film:not(.father){left:auto;right:0;aspect-ratio:2.1;box-shadow:0 0 0 100vw #fff}
+  .film:not(.father) video{left:auto;width:auto;aspect-ratio:2.1}
   .aside{display:block;left:var(--g);top:calc(var(--bar) + 3cqh);line-height:.84;font-size:min(15.5cqw,50cqh);color:var(--ink);opacity:0}
   .screen:not(:has(.father.is-on)) .aside{opacity:1}
   .over .who{display:none}
@@ -97,6 +99,7 @@ h1.name{font-size:var(--F);left:calc(var(--g) - .006em);top:calc(var(--H) - var(
   .stage{display:block;height:auto;min-height:0;--H:84cqw;--air:52px}
   .screen{container-type:inline-size;background:none}
   .film,.film:not(.father){position:relative;inset:auto;top:auto;display:block;opacity:1;visibility:visible;aspect-ratio:16/9;margin-bottom:var(--gap)}
+  .film:not(.father) video{top:0;height:100%}
   .film.father{aspect-ratio:100/84}
   /* On a phone every film's title sits under its picture: nothing covers his feet, the fire or the star */
   .screen .film{overflow:visible;margin-bottom:68px}
