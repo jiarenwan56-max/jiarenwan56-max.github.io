@@ -77,7 +77,7 @@ vec4 Ti=M(0),D=M(1),R=M(2),Tp=M(3),I=M(8);sp=.35;vec3 n=texture(PN,uv).rgb*2.-1.
 float g1=triG(p/D.w,b,1./D.w),g2=triG(p/(D.w*.23)+.37,b,1./(D.w*.23));vec4 pa=texture(PA,uv);float sh=1.-pa.a;vec3 c=pa.rgb;c*=c;c=mix(vec3(L3(c)),c,Ti.a)*Ti.rgb;
 float s=1./D.x;vec3 dc=triC(I.x,p*s,b,s);float dl=L3(dc)/D.z;c*=mix(1.,sat(dl*.9+.1)*1.1,D.y);c*=mix(.72,1.2,g1);vec3 dn=triN(I.y,p*s,b,s);
 float s2=s/.29;float d2=L3(triC(I.x,p.yxz*s2+.41,b.yxz,s2))/D.z;c*=mix(1.,sat(d2*.9+.1)*1.1,D.y*.75);dn+=.6*triN(I.y,p*s2+.41,b,s2);
-ro=sat(.8*R.x+R.y+(g2-.5)*.2);if(sh>.02){ro=mix(ro,.34+(g2-.5)*.18,sh);sp=mix(sp,5.2,sh);vec3 gq=c/max(max(c.r,c.g),max(c.b,.02));FT=vec4(mix(vec3(1.),pow(gq,vec3(.52))*vec3(1.02,.82,.72),smoothstep(.02,.30,sh)),sh);c*=1.-.25*sh;}float tm=Tp.a<.01?0.:smoothstep(0.,.16,sat((n.z-R.z)*2.6)*Tp.a+(g1-.5)*.9+(g2-.5)*.55-.5);
+ro=sat(.8*R.x+R.y+(g2-.5)*.2);if(sh>.02){ro=mix(ro,.34+(g2-.5)*.18,sh);sp=mix(sp,5.2,sh);float gt=smoothstep(.28,.37,sh);vec3 gq=c/max(max(c.r,c.g),max(c.b,.02));FT=vec4(mix(vec3(1.),pow(gq,vec3(mix(.8,.52,gt)))*vec3(1.02,.82,.72)*mix(.7,1.,gt),smoothstep(.02,.30,sh)),sh);c*=1.-.25*sh;}float tm=Tp.a<.01?0.:smoothstep(0.,.16,sat((n.z-R.z)*2.6)*Tp.a+(g1-.5)*.9+(g2-.5)*.55-.5);
 if(tm>0.){float q=1./max(R.w,.1);c=mix(c,triC(I.z,p*q,b,q)*Tp.rgb,tm);ro=mix(ro,.93,tm);}nd=normalize(n+dn*max(D.y,.18)*(1.-.5*tm));return sat(c);}`;
 // 线性亮度 -> UE 的调色和胶片曲线（从 UE 出的图里量出来的三维表）
 const LUTF = `vec3 lut(vec3 c){vec3 x=clamp((log2(max(c,0.)+.0009765625)+10.)/16.,0.,1.);return texture(LU,x*(32./33.)+.5/33.).rgb;}`;
