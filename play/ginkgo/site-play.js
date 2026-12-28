@@ -19,7 +19,7 @@ body.classList.add('walk');
 // 探索视频第 1140 帧的机位（米、弧度）；宽度方向的半视角 tan
 const D = Math.PI / 180, C = {e: [-.902, 3.203, -6.143], yaw: 3.912 * D, pit: 18.957 * D, tx: 728 / (1017.354 * .8)}, HOLD = .5, MOVE = 3.1;
 let t = -1; const ss = u => { u = Math.min(1, Math.max(0, u)); return u * u * u * (u * (u * 6 - 15) + 10); }, mix = (a, b, k) => a + (b - a) * k;
-const begun = () => { if (t >= 0) return; t = 0; YX.go({x: -.55, y: 6.1, z: -7.7, yaw: .02, pitch: .13}, true); S.still = 2; S.camd = S.dist; };
+const begun = () => { if (t >= 0) return; t = 0; YX.go({x: 1.1, y: 4.9, z: -7.7, yaw: .07, pitch: .13}, true); S.still = 2; S.camd = S.dist; };
 const v0 = P.view; P.view = dt => { v0(dt); if (t < 0 || !S.cam) return; t += dt; const k = ss((t - HOLD) / MOVE); if (k >= 1) { t = -9; S.fy = 0; S.still = 0; P.view = v0; return; }
   const as = SCR.w / SCR.h, base = as > 1 ? .92 : 1.12, ty = Math.max(C.tx / as, C.tx * 9 / 16); // 和项目页那一帧一样铺满：宽屏按宽，窄屏按高
   const f0 = [-Math.sin(C.yaw) * Math.cos(C.pit), Math.cos(C.yaw) * Math.cos(C.pit), Math.sin(C.pit)], f1 = S.f, kp = ss((t - HOLD) / (MOVE * .94));
