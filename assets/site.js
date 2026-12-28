@@ -44,7 +44,7 @@
   });
 })();
 
-// Videos: loops (turnarounds) play while they are on screen; only one other video plays at a time.
+// Videos: loops (turnarounds) and silent clips (data-auto) play while they are on screen; only one other video plays at a time.
 (() => {
   // Side-by-side comparison strips are too small on a phone, so those videos have a stacked version.
   if (matchMedia('(max-width: 719px)').matches)
@@ -88,7 +88,7 @@
       v.focus({ preventScroll: true });
     });
   });
-  const films = [...document.querySelectorAll('video:not([data-loop])')];
+  const films = [...document.querySelectorAll('video:not([data-loop]):not([data-auto])')];
   films.forEach((v) =>
     v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause())),
   );
