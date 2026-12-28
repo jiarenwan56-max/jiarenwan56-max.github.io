@@ -1,0 +1,94 @@
+/* Ginkgo Temple (2026-12-27). The page opens on the finished view, then the scroll walks you through the gate,
+   and at the end of the walk the game takes over from the same camera. Works on top of site.css (body.dark). */
+body.dark.ginkgo { --paper: #0b0907; --ink: #f1e8d9; --soft: #a99f90; --line: #2c2620; --wash: #14110d; --gold: #e8a13c; }
+.ginkgo .site-head { position: absolute; z-index: 5; inset: 0 0 auto; max-width: none; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
+.ginkgo .site-head .zh { color: inherit; opacity: 0.8; }
+.ginkgo .site-nav a:hover { border-bottom-color: rgba(241, 232, 217, 0.4); }
+.ginkgo .project .gk-full { width: 100vw; margin-inline: calc(50% - 50vw); }
+
+/* 1. the view */
+.gk-open { position: relative; height: 100vh; height: 100svh; min-height: 330px; overflow: hidden; background: #0b0907; }
+.gk-pic, .gk-pic img, .gk-pic video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gk-pic img, .gk-pic video { object-fit: cover; object-position: 50% 42%; display: block; }
+.gk-pic video { opacity: 0; transition: opacity 0.5s; }
+.gk-pic video.on { opacity: 1; }
+.gk-open::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(11, 9, 7, 0.84), rgba(11, 9, 7, 0) 42%), linear-gradient(to bottom, rgba(11, 9, 7, 0.42), rgba(11, 9, 7, 0) 16%); }
+.gk-say { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: clamp(26px, 5.2vh, 60px); }
+.gk-say h1 { font-size: clamp(4rem, 9.4vw, 15rem); line-height: 0.84; letter-spacing: -0.012em; margin-left: -0.03em; color: var(--ink); }
+.gk-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: clamp(20px, 3.4vh, 36px); }
+.gk-row .lead { max-width: 40ch; margin: 0; }
+.gk-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+.gk-go { display: inline-flex; align-items: center; min-height: 54px; padding: 0 30px; background: var(--gold); color: #1a130a; font-weight: 600; font-size: 1.06rem; text-decoration: none; border-radius: 3px; }
+.gk-go:hover { background: #f4b558; }
+.gk-alt { min-height: 44px; display: inline-flex; align-items: center; }
+.gk-seal { position: absolute; z-index: 2; right: calc(var(--gutter) + 0.6vw); top: clamp(84px, 13vh, 150px); width: auto; height: clamp(230px, 47vh, 560px); filter: drop-shadow(0 0 14px rgba(11, 9, 7, 0.7)) drop-shadow(0 0 3px rgba(11, 9, 7, 0.6)); }
+
+/* 2. the walk in: the scroll moves the camera */
+.gk-walk { position: relative; height: 330vh; background: #0b0907; }
+.gk-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.gk-stick canvas, .gk-stick > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gk-cue { position: absolute; left: 0; right: 0; bottom: clamp(24px, 5vh, 52px); text-align: center; color: var(--ink); text-shadow: 0 1px 10px #000; transition: opacity 0.5s; pointer-events: none; }
+.gk-hand { position: absolute; left: 0; right: 0; bottom: 0; padding: 26vh var(--gutter) clamp(28px, 6vh, 68px); background: linear-gradient(to top, rgba(11, 9, 7, 0.82), rgba(11, 9, 7, 0)); opacity: 0; transform: translateY(14px); transition: opacity 0.6s, transform 0.6s; visibility: hidden; }
+.gk-walk.there .gk-hand { opacity: 1; transform: none; visibility: visible; }
+.gk-walk.there .gk-cue, .gk-walk.moving .gk-cue { opacity: 0; }
+.gk-hand h2 { font-size: clamp(2.8rem, 4.8vw, 6rem); line-height: 0.9; }
+.gk-hand .gk-row { justify-content: flex-start; margin-top: 18px; }
+.gk-hand .gk-row p { color: var(--ink); max-width: 40ch; margin: 0; }
+.gk-walk.still { height: auto; }
+.gk-walk.still .gk-stick { position: relative; }
+.gk-walk.still .gk-hand { opacity: 1; transform: none; visibility: visible; }
+.gk-walk.still .gk-cue { display: none; }
+
+/* the game, laid over the whole window */
+.gk-play { position: fixed; inset: 0; z-index: 50; background: #0b0907 center/cover no-repeat; }
+.gk-play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.gk-close { position: absolute; z-index: 2; left: 14px; top: 14px; min-height: 44px; padding: 0 16px; font: 500 0.88rem/1 var(--text); color: var(--ink); background: rgba(18, 14, 10, 0.55); border: 0; border-radius: 3px; cursor: pointer; }
+.gk-close:hover { background: rgba(18, 14, 10, 0.85); }
+html.gk-playing { overflow: hidden; scroll-behavior: auto; }
+
+/* what you can do in the game: one silent clip across the window */
+.gk-clip { margin-top: 20px; }
+.gk-clip video { display: block; width: 100%; height: auto; max-height: 100vh; object-fit: cover; object-position: 50% 70%; background: var(--wash); }
+.gk-under { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: 18px var(--gutter) 0; max-width: none; color: var(--soft); }
+
+/* 3. drag between the picture and the scene */
+.gk-cmp { position: relative; overflow: hidden; width: min(100vw, calc(92vh * var(--r))); aspect-ratio: var(--r); margin: 20px auto 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.gk-cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gk-cmp .gk-b { clip-path: inset(0 0 0 var(--x, 50%)); }
+.gk-cmp i { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.gk-cmp i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 2px solid var(--ink); background: rgba(11, 9, 7, 0.45); }
+.gk-cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.gk-cmp input:focus-visible + i::after { outline: 3px solid var(--gold); outline-offset: 3px; }
+.gk-tag { position: absolute; bottom: 14px; padding: 7px 12px; background: rgba(11, 9, 7, 0.6); border-radius: 3px; font-size: 0.86rem; pointer-events: none; }
+.gk-lit { opacity: 0; transition: opacity 0.7s; }
+.gk-cmp.lit .gk-lit { opacity: 1; }
+.gk-tabs { position: absolute; z-index: 2; right: 14px; bottom: 8px; display: flex; gap: 4px; padding: 4px; background: rgba(11, 9, 7, 0.66); border-radius: 4px; }
+.gk-tabs button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font: 500 0.9rem/1 var(--text); cursor: pointer; }
+.gk-tabs button:hover { background: rgba(241, 232, 217, 0.14); }
+.gk-tabs button[aria-pressed='true'] { background: var(--ink); color: #14110d; }
+.gk-tag.l { left: 14px; } .gk-tag.r { right: 14px; }
+
+.ginkgo #film .play-cover { display: grid; grid-template-columns: auto 1fr; align-content: end; align-items: center; justify-items: start; gap: 14px; padding: 0 0 clamp(14px, 3vw, 44px) clamp(14px, 3vw, 44px); }
+.ginkgo .block h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); line-height: 0.92; }
+
+@media (max-width: 719px) {
+  .gk-say h1 { font-size: clamp(4.4rem, 27vw, 9rem); }
+  .gk-pic img, .gk-pic video { object-position: 46% 50%; }
+  .gk-seal { height: 34vh; top: 92px; }
+  .gk-walk { height: 300vh; }
+  .gk-cmp { width: 100%; aspect-ratio: 4 / 5; }
+  .gk-go { flex: 1 1 100%; justify-content: center; }
+}
+/* a phone held sideways: everything on the first screen, nothing under the fold */
+@media (max-height: 480px) and (min-width: 560px) {
+  .gk-say { bottom: 20px; }
+  .gk-say h1 { font-size: clamp(3rem, 8.4vw, 5rem); }
+  .gk-row { margin-top: 12px; flex-wrap: nowrap; }
+  .gk-say .gk-row .lead { font-size: 0.95rem; max-width: 40ch; }
+  .gk-ways { flex-wrap: nowrap; white-space: nowrap; }
+  .gk-go { flex: none; min-height: 46px; padding: 0 20px; }
+  .gk-seal { top: 62px; height: 48vh; }
+  .gk-hand { padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .gk-hand, .gk-cue, .gk-pic video { transition: none; } }

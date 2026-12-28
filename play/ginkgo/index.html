@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ginkgo Temple · Jiaren Wan</title>
+<meta name="description" content="A ruined mountain temple you can walk through in the browser. Pray, ring the bell, kick up the leaves.">
+<meta property="og:title" content="Ginkgo Temple, walk through it">
+<meta property="og:image" content="https://jiarenwan.art/play/ginkgo/data/walk.webp">
+<link rel="canonical" href="https://jiarenwan.art/play/ginkgo/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f2a35'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c0392b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3e9d8;--dim:rgba(243,233,216,.66);--gold:#e8a13c;--bg:#12100e;--vw:1vw;--vh:1vh;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:"YX Serif","Noto Serif SC","Songti SC","STSong","SimSun",serif;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+/* 横屏：手机锁着竖屏时，把整个画面转 90 度，手机头朝左横过来拿 */
+#app{position:fixed;inset:0}
+.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+.rot #app{inset:auto;left:0;top:0;width:calc(var(--vw)*100);height:calc(var(--vh)*100);transform-origin:0 0;transform:translateX(calc(var(--vh)*100)) rotate(90deg)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,calc(var(--vw)*6),72px);padding-bottom:clamp(46px,calc(var(--vw)*6),72px);background:linear-gradient(to top,rgba(12,10,8,.8),rgba(12,10,8,0) 46%),linear-gradient(to right,rgba(12,10,8,.72),rgba(12,10,8,.3) 26%,rgba(12,10,8,0) 52%),url(data/cover.webp) center/cover,var(--bg);transition:opacity .9s}
+#cover.off{opacity:0;pointer-events:none}
+#cover p{color:var(--dim);font-size:clamp(15px,calc(var(--vw)*1.5),18px);line-height:1.7;max-width:30em}
+#go{margin-top:28px;align-self:flex-start;font:inherit;font-size:18px;color:#1a130a;background:var(--gold);border:0;border-radius:3px;padding:14px 30px;min-height:48px;cursor:pointer}
+#go[disabled]{background:none;color:var(--dim);padding:14px 0;cursor:default}
+#ways{display:flex;gap:10px;margin-top:28px;align-items:center}#ways #go{margin-top:0}
+#go2{font:inherit;font-size:17px;color:var(--ink);background:rgba(18,14,10,.5);border:0;border-radius:3px;padding:14px 22px;min-height:48px;cursor:pointer}#go2[hidden]{display:none}
+#go2:focus-visible,#go:focus-visible,.spot:focus-visible,#snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#bar{height:2px;background:rgba(243,233,216,.18);margin-top:18px;max-width:340px}
+#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
+#hud.on{opacity:1}
+#hint{position:absolute;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);color:var(--ink);font-size:15px;text-shadow:0 1px 6px #000;transition:opacity 1s;text-align:center;width:min(calc(var(--vw)*92),40em)}
+#spots{position:absolute;right:calc(14px + var(--sr));top:calc(14px + var(--st));display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(var(--vw)*80)}
+.spot,#snd{pointer-events:auto;font:inherit;font-size:15px;color:var(--ink);background:rgba(18,14,10,.42);border:0;border-radius:3px;padding:10px 14px;min-height:44px;cursor:pointer}
+.spot:hover,#snd:hover{background:rgba(18,14,10,.7)}
+#stick{position:absolute;left:calc(26px + var(--sl));bottom:calc(34px + var(--sb));width:124px;height:124px;border-radius:50%;border:1.5px solid rgba(243,233,216,.34);background:rgba(18,14,10,.2);display:none}
+#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(243,233,216,.55)}
+.touch #stick{display:block}.touch #hint{bottom:calc(180px + var(--sb))}
+#keys{position:absolute;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));display:grid;grid-template-columns:auto auto;gap:7px 16px;padding:16px 20px;background:rgba(18,14,10,.55);border-radius:3px;font-size:15px;line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+#keys.on{opacity:1;transform:none}#keys b{font-weight:500;color:var(--gold);white-space:nowrap}
+#jump{position:absolute;right:calc(30px + var(--sr));bottom:calc(52px + var(--sb));width:76px;height:76px;border-radius:50%;border:1.5px solid rgba(243,233,216,.34);background:rgba(18,14,10,.3);color:var(--ink);font:inherit;font-size:18px;display:none;pointer-events:auto}
+.touch #jump{display:block}.touch #keys,.touch .kb{display:none}
+#pow{position:absolute;left:0;top:0;width:6px;height:64px;border-radius:3px;background:rgba(18,14,10,.72);box-shadow:0 0 0 1px rgba(18,14,10,.5);opacity:0;transition:opacity .15s;overflow:hidden}#pow.on{opacity:1}#pow i{position:absolute;inset:0;background:var(--gold);transform-origin:50% 100%;transform:scaleY(var(--p,0))}#pow.full i{background:#ffe7b0}
+#jump::after{content:"";position:absolute;inset:-6px;border-radius:50%;opacity:0;background:conic-gradient(var(--gold) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}#jump.on::after{opacity:1}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,250,240,.72);box-shadow:0 0 0 1px rgba(0,0,0,.35);opacity:0;transition:opacity .3s}#dot.on{opacity:1}
+#err{position:fixed;left:24px;right:24px;top:24px;color:#ffd9b0;font-size:15px;white-space:pre-wrap}
+.narrow .spot,.narrow #snd,.flat .spot,.flat #snd{font-size:14px;padding:9px 11px}
+.tall.touch #hint{bottom:auto;top:calc(calc(var(--vh)*24) + var(--st));text-wrap:balance}
+@media (prefers-reduced-motion:reduce){#cover,#hud,#hint{transition:none}}
+@font-face{font-family:"YX Serif";src:url(data/serif.woff) format("woff");font-weight:500;font-display:swap}
+#act{position:absolute;left:50%;bottom:calc(92px + var(--sb));transform:translate(-50%,8px);display:flex;gap:10px;align-items:center;font:inherit;font-size:17px;color:var(--ink);background:rgba(18,14,10,.55);border:0;border-radius:3px;padding:9px 16px 9px 10px;min-height:44px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#act.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#act b{font-weight:500;color:#1a130a;background:var(--gold);border-radius:3px;min-width:26px;text-align:center;line-height:26px}
+.touch #act{left:auto;right:calc(22px + var(--sr));bottom:calc(148px + var(--sb));transform:translateY(8px);padding:12px 18px}.touch #act.on{transform:none}.touch #act b{display:none}
+#hud.cine>*:not(#ttl){opacity:0!important;transition:opacity .3s}
+/* 标题：一张透明的竖字，切成四个字加一方印，逐个显出来 */
+.tt{display:block;position:relative;aspect-ratio:176/1384;height:var(--h);flex:none}
+.tt span{position:absolute;inset:0;background:url(data/title.webp) 0 0/100% 100% no-repeat}
+.tt span:nth-child(1){clip-path:inset(0 -20% 80.3% -20%)}.tt span:nth-child(2){clip-path:inset(19.7% -20% 57.2% -20%)}.tt span:nth-child(3){clip-path:inset(42.8% -20% 35.2% -20%)}.tt span:nth-child(4){clip-path:inset(64.8% -20% 11.9% -20%)}.tt span:nth-child(5){clip-path:inset(88.1% -20% -2% -20%);transform-origin:50% 95%}
+#ttl{--h:clamp(250px,calc(var(--vh)*78),860px);position:absolute;left:clamp(26px,calc(var(--vw)*9.4),190px);top:50%;transform:translateY(-50%);opacity:0;transition:opacity .5s}#ttl.on{opacity:1}
+#ttl::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--h)*.86);height:calc(var(--h)*1.7);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(10,8,6,.66),rgba(10,8,6,.36) 55%,rgba(10,8,6,0))}
+#ttl span{opacity:0;filter:blur(5px);transition:opacity .7s,filter .8s}#ttl.on span{opacity:1;filter:none}#ttl.on span:nth-child(2){transition-delay:.36s}#ttl.on span:nth-child(3){transition-delay:.72s}#ttl.on span:nth-child(4){transition-delay:1.08s}
+#ttl span:nth-child(5){filter:none;transform:scale(1.35);transition:opacity .14s,transform .2s cubic-bezier(.3,0,.2,1)}#ttl.on span:nth-child(5){transform:none;transition-delay:1.9s}
+#cov{display:flex;align-items:flex-end;gap:clamp(22px,calc(var(--vw)*3.4),52px)}#cov .tt{--h:clamp(230px,calc(var(--vh)*72),760px)}#cov>div{flex:1;min-width:0;padding-bottom:2px}
+#fnt{position:absolute;right:clamp(14px,calc(var(--vw)*2),28px);bottom:10px;font-size:12px;color:rgba(243,233,216,.5)}
+@media (prefers-reduced-motion:reduce){#ttl span{transition:none!important}}
+.flat.touch #hint{bottom:calc(16px + var(--sb));width:calc(100% - 400px);text-wrap:balance}
+.flat #stick{bottom:calc(22px + var(--sb))}.flat #jump{bottom:calc(30px + var(--sb))}.flat.touch #act{bottom:calc(122px + var(--sb))}
+.spot[hidden]{display:none}.pls{display:none}.flat .pls{display:block}.flat #spots{max-width:min(calc(var(--vw)*70),420px)}.flat #spots .pl{display:none}.flat #spots.open .pl{display:block;order:3}.br{display:none}.flat #spots.open .br{display:block;flex-basis:100%;height:0;order:2}
+.en body{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.005em}.en #keys{font-size:14px}.en .spot,.en #snd{font-size:14px}
+.site .pls{display:block}.site #spots{max-width:min(70vw,420px)}.site #spots .pl{display:none}.site #spots.open .pl{display:block;order:3}.site #spots.open .br{display:block;flex-basis:100%;height:0;order:2}
+#sitebar{position:absolute;left:clamp(16px,calc(var(--vw)*2),32px);right:clamp(16px,calc(var(--vw)*2),32px);top:calc(14px + var(--st));display:flex;gap:20px;justify-content:space-between;font-size:15px}#sitebar a{color:var(--ink);text-decoration:none;padding:12px 0;min-height:44px;text-shadow:0 1px 8px #000}#sitebar a:hover{color:var(--gold)}#sitebar #lang:only-child{margin-left:auto}
+.walk #cover{background:linear-gradient(to top,rgba(12,10,8,.72),rgba(12,10,8,0) 34%),url(data/walk.webp) center/cover,var(--bg);transition:opacity 1.1s}.walk #cov .tt,.walk #cover p,.walk #fnt{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c" tabindex="0" aria-label="可以走动的银杏古寺"></canvas>
+<div id="hud"><i id="dot"></i><div id="pow"><i></i></div><div id="spots"></div><div id="stick"><i></i></div><div id="hint" role="status"></div><button id="jump">跳</button><button id="act" tabindex="-1"><b>E</b><span></span></button><div id="ttl" class="tt" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div id="keys"><b>W A S D</b><span>走路</span><b>滑动鼠标</b><span>看四周</span><b>空格</b><span>跳，按住蓄力，松手跳得更高</span><b>Shift</b><span>快跑</span><b>E</b><span>祈福、敲钟、点灯、看经</span><b>滚轮 / V</b><span>远近、第一人称</span><b>1 – 9</b><span>直接去各个地方</span><b>R</b><span>卡住了，回到刚才的地方</span><b>- / =</b><span>鼠标转慢、转快</span><b>M</b><span>声音开关</span><b>Esc</b><span>放开鼠标</span><b>H</b><span>收起这张表</span></div></div>
+<div id="cover"><div id="cov"><h1 class="tt" aria-label="银杏古寺"><span></span><span></span><span></span><span></span><span></span></h1><div><p>走进山门，自己逛一圈。</p><div id="bar"><i></i></div><div id="ways"><button id="go" disabled>正在加载</button><button id="go2" hidden>竖屏玩</button></div></div></div><div id="fnt">标题字：崇羲篆體，© 中央研究院，CC BY-ND 3.0 TW</div></div>
+<div id="err"></div>
+</div>
+<script src="lang.js?v=my6w1j05"></script>
+<script src="mat.js?v=my6w1j05"></script>
+<script src="rig.js?v=my6w1j05"></script>
+<script src="play.js?v=my6w1j05"></script>
+<script src="far.js?v=my6w1j05"></script>
+<script src="app.js?v=my6w1j05"></script>
+<script src="site-play.js?v=my6w1j05"></script>
+</body>
+</html>
