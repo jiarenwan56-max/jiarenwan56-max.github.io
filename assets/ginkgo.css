@@ -1,7 +1,7 @@
 /* Ginkgo Temple (2026-12-27). The page opens on the finished view, then the scroll walks you through the gate,
    and at the end of the walk the game takes over from the same camera. Works on top of site.css (body.dark). */
 body.dark.ginkgo { --paper: #0b0907; --ink: #f1e8d9; --soft: #a99f90; --line: #2c2620; --wash: #14110d; --gold: #e8a13c; }
-.ginkgo main { overflow-x: clip; }
+@media (max-width: 1600px) { .ginkgo main { overflow-x: clip; } } /* main stops at 1600px: trimming it on wider screens cut the full-width pictures */
 .ginkgo .site-head { position: absolute; z-index: 5; inset: 0 0 auto; max-width: none; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
 .ginkgo .site-head .zh { color: inherit; opacity: 0.8; }
 .ginkgo .site-nav a:hover { border-bottom-color: rgba(241, 232, 217, 0.4); }
@@ -53,6 +53,19 @@ html.gk-playing { overflow: hidden; scroll-behavior: auto; }
 .gk-clip video { display: block; width: 100%; height: auto; max-height: 100vh; object-fit: cover; object-position: 50% 70%; background: var(--wash); }
 .gk-under { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: 18px var(--gutter) 0; max-width: none; color: var(--soft); }
 
+/* the character: one turn across the window, three loops, and the eight it was chosen from */
+.gk-turn { margin-top: 20px; }
+.gk-turn video { display: block; width: 100%; height: auto; max-height: 100vh; object-fit: cover; object-position: 50% 62%; background: #4a4036; }
+.gk-loops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; }
+.gk-loops video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 100vh; object-fit: cover; background: #4a4036; }
+.ginkgo .gk-cast-say { margin: clamp(40px, 7vh, 84px) 0 18px; max-width: none; color: var(--ink); font-size: 1.2rem; }
+.gk-cast { list-style: none; margin-block: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.gk-cast li { position: relative; margin: 0; overflow: hidden; }
+.gk-cast img { display: block; width: 100%; height: auto; opacity: 0.5; transition: opacity 0.4s; }
+.gk-cast li.on img, .gk-cast li:hover img { opacity: 1; }
+.gk-cast span { position: absolute; left: 14px; bottom: 11px; font-size: 0.92rem; color: var(--ink); text-shadow: 0 1px 8px #000, 0 0 2px #000; }
+@media (min-width: 1700px) { .gk-cast { grid-template-columns: repeat(8, 1fr); } }
+
 /* 3. drag between the picture and the scene */
 .gk-cmp { position: relative; overflow: hidden; width: min(100%, calc(92vh * var(--r))); aspect-ratio: var(--r); margin: 20px auto 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
 .gk-cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -79,6 +92,10 @@ html.gk-playing { overflow: hidden; scroll-behavior: auto; }
   .gk-seal { height: 34vh; top: 92px; }
   .gk-walk { height: 300vh; }
   .gk-cmp { width: 100%; aspect-ratio: 4 / 5; }
+  .gk-turn video { aspect-ratio: 4 / 5; }
+  .gk-loops { grid-template-columns: 1fr 1fr; }
+  .gk-loops video:first-child { grid-column: 1 / -1; aspect-ratio: 1; object-position: 50% 62%; }
+  .gk-cast { grid-template-columns: 1fr 1fr; }
   .gk-open::after { background: linear-gradient(to top, rgba(11, 9, 7, 0.9), rgba(11, 9, 7, 0.62) 28%, rgba(11, 9, 7, 0) 58%), linear-gradient(to bottom, rgba(11, 9, 7, 0.5), rgba(11, 9, 7, 0) 16%); }
   .gk-go { flex: 1 1 100%; justify-content: center; }
 }

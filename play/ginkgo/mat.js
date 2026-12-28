@@ -17,7 +17,7 @@ uniform highp vec4 TP,TQ;uniform sampler2D TA,TS,GR,MT,K;uniform sampler2DArray 
 #if defined(PROP)||defined(RELIEF)
 uniform sampler2D PA,PN;
 #endif
-vec3 X,Y;
+vec3 X,Y;vec4 FT=vec4(1.,1.,1.,0.);   // 贴金、釉面：反光的颜色和强弱（只有新神龛的贴图带）
 #ifdef LITE
 #define DET 0.
 #else
@@ -74,10 +74,10 @@ float wd=Fa.a*smoothstep(260.,900.,L)*(1.-rock*.75),cn=gr1(p.xy/19.+.13,X.xy/19.
 ro=mix(.95,.86,rock);nd=normalize(n+mix(vec3(d,0.)*Sl.w,dr*1.3,rock));c=mix(c,r3,rock);float sh=smoothstep(42.,80.,L)*(1.-smoothstep(500.,900.,L))*smoothstep(.75,.35,rock);if(sh>.01){vec2 q=p.xy/3.3,ic=floor(q);float bm=0.;vec3 bn=n,bc=c;for(int j=0;j<9;j++){vec2 g=ic+vec2(j%3-1,j/3-1),h=fract(sin(vec2(dot(g,vec2(127.1,311.7)),dot(g,vec2(269.5,183.3))))*43758.5453),e=(q-g-.15-.7*h)/(.3+.34*fract(h.x*17.3));float z=1.-dot(e,e)*mix(.75,1.5,g2)-.35*(gr1(p.xy/5.+h,X.xy/5.,Y.xy/5.)-.5);if(z>bm&&fract(h.y*31.7)<.25+.75*smoothstep(.3,.6,g3)){bm=z;float k=fract(h.x*53.1);bc=(k<.45?vec3(.27,.115,.03):k<.7?vec3(.32,.185,.05):k<.86?vec3(.13,.065,.03):vec3(.055,.068,.026))*mix(.7,1.25,fract(h.y*7.7));bn=normalize(vec3(e*1.1,.35+sqrt(z)));}}bm=smoothstep(.0,.12,bm)*sh;c=mix(c,bc*mix(.48,1.0,smoothstep(.0,.6,bn.z)),bm);nd=normalize(mix(nd,bn,bm*.9));}return sat(c);}`;
 const PROP = `vec3 mat(vec3 p,vec3 n0,vec3 fn,float L,out vec3 nd,out float ro,out float sp){
 vec4 Ti=M(0),D=M(1),R=M(2),Tp=M(3),I=M(8);sp=.35;vec3 n=texture(PN,uv).rgb*2.-1.;n=normalize(vec3(n.x,-n.y,n.z));if(TP.w>.5)n+=2.*cross(TQ.xyz,cross(TQ.xyz,n)+TQ.w*n);vec3 b=wt(n,6.);
-float g1=triG(p/D.w,b,1./D.w),g2=triG(p/(D.w*.23)+.37,b,1./(D.w*.23));vec3 c=texture(PA,uv).rgb;c*=c;c=mix(vec3(L3(c)),c,Ti.a)*Ti.rgb;
+float g1=triG(p/D.w,b,1./D.w),g2=triG(p/(D.w*.23)+.37,b,1./(D.w*.23));vec4 pa=texture(PA,uv);float sh=1.-pa.a;vec3 c=pa.rgb;c*=c;c=mix(vec3(L3(c)),c,Ti.a)*Ti.rgb;
 float s=1./D.x;vec3 dc=triC(I.x,p*s,b,s);float dl=L3(dc)/D.z;c*=mix(1.,sat(dl*.9+.1)*1.1,D.y);c*=mix(.72,1.2,g1);vec3 dn=triN(I.y,p*s,b,s);
 float s2=s/.29;float d2=L3(triC(I.x,p.yxz*s2+.41,b.yxz,s2))/D.z;c*=mix(1.,sat(d2*.9+.1)*1.1,D.y*.75);dn+=.6*triN(I.y,p*s2+.41,b,s2);
-ro=sat(.8*R.x+R.y+(g2-.5)*.2);float tm=Tp.a<.01?0.:smoothstep(0.,.16,sat((n.z-R.z)*2.6)*Tp.a+(g1-.5)*.9+(g2-.5)*.55-.5);
+ro=sat(.8*R.x+R.y+(g2-.5)*.2);if(sh>.02){ro=mix(ro,.34+(g2-.5)*.18,sh);sp=mix(sp,5.2,sh);vec3 gq=c/max(max(c.r,c.g),max(c.b,.02));FT=vec4(mix(vec3(1.),pow(gq,vec3(.52))*vec3(1.02,.82,.72),smoothstep(.02,.30,sh)),sh);c*=1.-.25*sh;}float tm=Tp.a<.01?0.:smoothstep(0.,.16,sat((n.z-R.z)*2.6)*Tp.a+(g1-.5)*.9+(g2-.5)*.55-.5);
 if(tm>0.){float q=1./max(R.w,.1);c=mix(c,triC(I.z,p*q,b,q)*Tp.rgb,tm);ro=mix(ro,.93,tm);}nd=normalize(n+dn*max(D.y,.18)*(1.-.5*tm));return sat(c);}`;
 // 线性亮度 -> UE 的调色和胶片曲线（从 UE 出的图里量出来的三维表）
 const LUTF = `vec3 lut(vec3 c){vec3 x=clamp((log2(max(c,0.)+.0009765625)+10.)/16.,0.,1.);return texture(LU,x*(32./33.)+.5/33.).rgb;}`;
@@ -106,7 +106,7 @@ a=vec3(.53,38.5,6.22)-w;d2=dot(a,a);D+=a*1100./(d2*sqrt(d2));a=vec3(2.49,39.5,8.
 am=mix(am,clamp((max(dot(nd,D),0.)+.04)/(max(dot(n,D),0.)+.12),.12,1.8),fr);}
 vec3 li=ea*am+SC*es*q;float lm=dot(li,vec3(.3,.6,.1));li*=lm>2.&&!bk?(2.+(lm-2.)*.45)/lm:1.;vec3 c=al*(li+plit(w,nd));
 float r=max(ro,.28),a=r*r,nv=max(dot(nd,V),.02),vis=clamp(es/(max(g,.12)*SK),0.,1.);vec3 hv=normalize(V+SUN);float nh=max(dot(nd,hv),0.),vh=max(dot(V,hv),0.),a2=a*a,dn=nh*nh*(a2-1.)+1.,D=a2/(3.14159*dn*dn),k=a*.5,G=.25/((nv*(1.-k)+k)*(max(d,.02)*(1.-k)+k)),F0=.08*sp,Fr=F0+(1.-F0)*pow(1.-vh,5.);c+=SC*SK*(min(D*G*Fr*3.14159,6.)*d*vis);
-vec3 rv=reflect(-V,nd);vec4 e=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(e.x*e.x,exp2(-9.28*nv))*e.x+e.y;vec2 ab=vec2(-1.04,1.04)*a4+e.zw;float up=smoothstep(-.25,.7,rv.z);c+=ea*mix(vec3(.55),vec3(1.5,1.62,1.8),up)*(F0*ab.x+ab.y)*clamp(1.+dot(rv,f)*2.,0.,1.);
+vec3 rv=reflect(-V,nd);vec4 e=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(e.x*e.x,exp2(-9.28*nv))*e.x+e.y;vec2 ab=vec2(-1.04,1.04)*a4+e.zw;float up=smoothstep(-.25,.7,rv.z);c+=ea*FT.rgb*mix(mix(vec3(.55),vec3(1.5,1.62,1.8),up),vec3(.30)+vec3(4.4,3.9,3.3)*pow(max(dot(rv,vec3(.30,-.93,.21)),0.),3.),FT.w)*(F0*ab.x+ab.y)*clamp(1.+dot(rv,f)*2.,0.,1.);
 if(DB>.5){vec3 z=DB<1.5?al:DB<2.5?nd*.5+.5:DB<3.5?ea*al*3.:DB<4.5?vec3(es):DB<5.5?vec3(ro):ea;o=vec4(DB<1.5||DB>2.5?pow(z,vec3(.4545)):z,0.);return;}
 o=vec4(fog(lut(c*pow(EX,2.4))/EX,w),0.);}`;
 return {VS, HEAD, SURF, TERR, PROP, MAIN, LUTF, PLIT};
