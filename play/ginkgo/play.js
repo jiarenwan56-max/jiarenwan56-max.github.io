@@ -15,7 +15,7 @@ function leavesInit(raw, gb, qb, eb) {
   C.forEach((c, k) => { for (let i = c.i; i < c.i + c.n; i++) { const o = i * 20; x[i] = c.o[0] + c.s[0] * dv.getUint16(o, true) / 65535; y[i] = c.o[1] + c.s[1] * dv.getUint16(o + 2, true) / 65535; z[i] = c.o[2] + c.s[2] * dv.getUint16(o + 4, true) / 65535; cell[i] = k; } });
   const N = M.nav, gx = Math.ceil(N.nx * N.st / GS), gy = Math.ceil(N.ny * N.st / GS), head = new Int32Array(gx * gy).fill(-1), next = new Int32Array(n).fill(-1), size = new Uint8Array(n);
   L = {n, u8, dv, x, y, z, cell, C, gb, gx, gy, head, next, size, cap, m: 0, src: new Int32Array(cap), d: new Float32Array(cap * F), v: new Float32Array(cap * 3), st: new Uint8Array(cap), off: new Float32Array(cap), wt: new Float32Array(cap), pv: new Float32Array(cap * 3), tl: new Float32Array(cap * 4), cd: new Float32Array(cap), act: 0, dirty: 0};
-  for (let i = 0; i < n; i++) { size[i] = u8[i * 20 + 7]; link(i); }
+  for (let i = 0; i < n; i++) { size[i] = u8[i * 20 + 7]; if (!C[cell[i]].vine) link(i); }
   L.b = gl.createBuffer(); L.a = gl.createVertexArray(); gl.bindVertexArray(L.a); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, L.b); gl.bufferData(gl.ARRAY_BUFFER, cap * F * 4, gl.DYNAMIC_DRAW); [[1, 3, 0], [2, 4, 3], [3, 4, 7], [4, 4, 11]].forEach(([i, k, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, gl.FLOAT, false, F * 4, o * 4); gl.vertexAttribDivisor(i, 1); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bindVertexArray(null);
 }
 const gi = (x, y) => { const i = floor((x - M.nav.x0) / GS), j = floor((y - M.nav.y0) / GS); return i < 0 || j < 0 || i >= L.gx || j >= L.gy ? -1 : j * L.gx + i; };

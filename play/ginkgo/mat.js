@@ -13,7 +13,7 @@ else if(dot(c,c)<.40&&w.z>.14&&w.z<1.87){float a=dot(c,d),h=w.z-1.87,cs=cos(BL.y
 uv=t;nn=oct(nv.xy);gr=oct(gv);mi=int(mv.x+.5);if(mi==int(WF.x)&&abs(w.x)<8.&&w.y>-9.&&w.y<-.5&&w.z>-1.2&&w.z<4.5&&max(abs(nn.x),abs(nn.y))>.965)mi=int(WF.y);vc=vec2(mv.y/255.,max(nv.z,0.));gl_Position=VP*vec4(w,1.);}`;
 const HEAD = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;
 in vec3 w;in vec2 uv;in vec3 nn;flat in int mi;flat in vec2 vc;flat in vec3 gr;out vec4 o;
-uniform highp vec4 TP,TQ;uniform sampler2D TA,TS,GR,MT,K;uniform sampler2DArray TD,TN;uniform sampler3D LU;uniform sampler2DShadow H;uniform mat4 SM;uniform vec4 C;uniform float CS,BK;uniform vec3 SC;uniform float SK,DB,BI;
+uniform highp vec4 TP,TQ;uniform sampler2D TA,TS,GR,MT,K;uniform sampler2DArray TD,TN;uniform sampler3D LU;uniform sampler2DShadow H;uniform mat4 SM;uniform vec4 C;uniform float CS,BK;uniform vec3 SC;uniform float SK,DB,BI,SB;
 #if defined(PROP)||defined(RELIEF)
 uniform sampler2D PA,PN;
 #endif
@@ -88,14 +88,19 @@ if(BK>.5&&!gl_FrontFacing){o=vec4(fog(vec3(.05,.04,.034),w),0.);return;}
 vec3 f=normalize(cross(dx,dy));if(dot(f,V)<0.)f=-f;vec3 n=normalize(nn);if(dot(n,f)<0.)n=-n;n=normalize(mix(n,f,.12));
 vec3 p=vec3(w.x,-w.y,w.z),nu=vec3(n.x,-n.y,n.z),fu=vec3(f.x,-f.y,f.z),nd;float ro,sp;vec3 al=mat(p,nu,fu,L,nd,ro,sp);nd.y=-nd.y;vec3 nb=n;
 #ifdef RELIEF
-vec3 B=normalize(gr),t1=normalize(cross(abs(B.z)>.8?vec3(1.,0.,0.):vec3(0.,0.,1.),B)),t2=cross(B,t1);vec2 ab_=(vec2(texture(PA,uv).r,texture(PN,uv).r)*255.-128.)/127.;vec3 nr=normalize(t1*ab_.x+t2*ab_.y+B*sqrt(max(1.-dot(ab_,ab_),.02)));nd=normalize(nr+(nd-n)*.75);n=nr;
+vec3 B=normalize(gr),t1=normalize(cross(abs(B.z)>.8?vec3(1.,0.,0.):vec3(0.,0.,1.),B)),t2=cross(B,t1);vec2 ab_=(vec2(texture(PA,uv).r,texture(PN,uv).r)*255.-128.)/127.;vec3 nr=normalize(t1*ab_.x+t2*ab_.y+B*sqrt(max(1.-dot(ab_,ab_),.02)));bool sb=abs(float(mi)-SB)<.5;nd=normalize(nr+(nd-n)*(sb?.08:.75));n=nr;
 #endif
 vec3 ea=texture(TA,uv).rgb;ea=pow(ea,vec3(2.5))*8.45;float es=texture(TS,uv).r;es*=es*11.*smoothstep(-.12,.10,dot(n,SUN));
+#ifdef RELIEF
+if(sb){float e2=textureLod(TS,uv,3.5).r;es=max(es,e2*e2*11.*.36);}
+#endif
+
 vec3 h=(SM*vec4(w,1.)).xyz;if(all(greaterThan(h,vec3(0.)))&&all(lessThan(h,vec3(1.)))){float s=0.;for(int i=0;i<4;i++)s+=texture(H,vec3(h.xy+vec2(i&1,i>>1)*.003-.0015,h.z-.004));es*=s*.25;}
 float bl=length(w.xy-C.xy);if(bl<.55&&abs(w.z-C.z)<.3)ea*=mix(CS,1.,smoothstep(.05,.55,bl));
 float g=max(dot(normalize(mix(n,nb,.6)),SUN),0.),d=max(dot(nd,SUN),0.),q=clamp((d+.05)/(g+.05),0.,2.2);vec3 dd=nd-mix(n,nb,.6);
 #ifdef RELIEF
 dd=nd-nb;float am=clamp(1.+dot(dd,normalize(vec3(0.,0.,.9)+SUN*.5))*.85+dot(dd,f)*.3,.35,1.7);
+if(sb){q=.34+.66*pow(min(q,1.5),1.4);am=max(am,.66);al=mix(vec3(0.1181,0.1012,0.0796)*1.04,al,.24);}   // 台阶中间的石板：凹处留一点暖光，石纹不抢，斜着看才不像长毛
 #else
 float am=clamp(1.+dot(dd,normalize(vec3(0.,0.,.8)+f*.25))*.46+dot(dd,f)*.25,.5,1.4);
 #endif

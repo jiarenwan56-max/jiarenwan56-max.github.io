@@ -89,7 +89,7 @@ html.gk-playing { overflow: hidden; scroll-behavior: auto; }
 @media (max-width: 719px) {
   .gk-say h1 { font-size: clamp(4.4rem, 27vw, 9rem); }
   .gk-pic img, .gk-pic video { object-position: 46% 50%; }
-  .gk-seal { height: 34vh; top: 92px; }
+  .gk-seal { height: 34vh; top: 92px; filter: drop-shadow(0 0 2px rgba(11, 9, 7, 0.95)) drop-shadow(0 0 7px rgba(11, 9, 7, 0.8)) drop-shadow(0 0 22px rgba(11, 9, 7, 0.75)); }
   .gk-walk { height: 300vh; }
   .gk-cmp { width: 100%; aspect-ratio: 4 / 5; }
   .gk-turn video { aspect-ratio: 4 / 5; }
