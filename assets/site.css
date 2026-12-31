@@ -252,7 +252,7 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
   display: flex;
   gap: var(--gap);
   align-items: flex-start;
-  max-width: min(var(--max, 100%), calc(var(--sum, 100) * var(--h, 80vh)));
+  max-width: min(var(--max, 100%), calc(var(--sum, 100) * min(var(--h, 80vh), 82vh))); /* 82vh: nothing on the site is taller than one screen with its caption (12-31) */
 }
 .row + .row { margin-top: calc(var(--gap) + 8px); }
 /* Presentation boards stack as a single column; they need more air between them than pictures in a set. */
@@ -469,7 +469,7 @@ body.dark .item video { outline: 0; }
 .block.bleed > .row,
 .block.bleed > .relight { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); }
 .block.bleed > .row { justify-content: center; }
-.block.bleed > .row > .item { flex: 0 0 auto; width: min(100vw, calc(var(--h, 88vh) * var(--r))); }
+.block.bleed > .row > .item { flex: 0 0 auto; width: min(100vw, calc(min(var(--h, 88vh), 82vh) * var(--r))); }
 .block.bleed figcaption { padding-inline: var(--gutter); }
 
 /* Relight: the visitor holds the candle (assets/relight.js). Until it is ready, and without WebGL, the still picture shows. */
@@ -510,16 +510,25 @@ body:has(.block.night) { overflow-x: clip; }
   clip-path: inset(0 -100vmax);
   padding-block: clamp(56px, 8vw, 124px) clamp(48px, 7vw, 108px);
 }
-.block.night h2 { font-size: clamp(3rem, 8.4vw, 8rem); line-height: 0.9; letter-spacing: -0.005em; }
+.block.night h2 { font-size: clamp(3rem, min(5.8vw, 12vh), 6.6rem); line-height: 0.9; letter-spacing: -0.005em; }
 .block.night .note { margin-top: clamp(14px, 1.6vw, 22px); }
 .block.night figcaption { color: var(--soft); }
 .block.night .item video { outline: 0; }
 .block.night > .row + .row { margin-top: clamp(36px, 5.5vw, 88px); }
+/* everything in the chapter shares one column, sized so a 16:9 picture and its caption fit on one screen */
+.block.night { --col: min(100%, 142vh); }
+.block.night > h2,
+.block.night > .note,
+.block.night > .row,
+.block.night > .strata { width: var(--col); max-width: var(--col); margin-inline: auto; }
+.block.night > .note { text-wrap: pretty; padding-right: max(0px, calc(var(--col) - 62ch)); }
+.block.night > .row > .item { flex: 1 1 0px; width: 100%; }
 /* textures: three sheets edge to edge */
 .block.night > .row.keep { gap: 3px; }
 .block.night > .row.keep > .item { flex: var(--r) 1 0px; width: auto; min-width: 0; }
 .block.night > .row.keep figcaption { padding-inline: 12px; }
-.block.night > .row.keep > .item:first-child figcaption { padding-left: var(--gutter); }
+.block.night > .row.keep > .item:first-child figcaption { padding-left: 0; }
+.block.night > .row:not(.keep) figcaption { padding-inline: 0; }
 .block.lead-block.bleed .item video { outline: 0; }
 .block.night > .strata + .row { margin-top: clamp(44px, 6.5vw, 104px); }
 
@@ -528,8 +537,7 @@ body:has(.block.night) { overflow-x: clip; }
 @property --s3 { syntax: "<percentage>"; inherits: true; initial-value: 75%; }
 .strata {
   --lean: 3.2%;
-  width: 100vw;
-  margin: clamp(28px, 4vw, 60px) calc(50% - 50vw) 0;
+  margin-top: clamp(24px, 3vw, 44px);
   transition: --s1 0.75s cubic-bezier(0.2, 0.75, 0.15, 1), --s2 0.75s cubic-bezier(0.2, 0.75, 0.15, 1), --s3 0.75s cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 .strata.wait { --s1: 104%; --s2: 108%; --s3: 112%; }
@@ -544,8 +552,8 @@ body:has(.block.night) { overflow-x: clip; }
 .st-2 { clip-path: polygon(calc(var(--s2) + var(--lean)) 0, 120% 0, 120% 100%, calc(var(--s2) - var(--lean)) 100%); }
 .st-3 { clip-path: polygon(calc(var(--s3) + var(--lean)) 0, 120% 0, 120% 100%, calc(var(--s3) - var(--lean)) 100%); }
 .st-names { display: grid; grid-template-columns: repeat(4, 1fr); }
-.st-names button { font-family: var(--loud); font-size: clamp(1.15rem, 2vw, 1.9rem); line-height: 1; text-transform: uppercase; text-align: left; color: var(--soft); background: none; border: 0; padding: 18px 8px 12px; margin-left: -3.2vw; cursor: pointer; }
-.st-names button:first-child { margin-left: 0; padding-left: var(--gutter); }
+.st-names button { font-family: var(--loud); font-size: clamp(1.15rem, 2vw, 1.9rem); line-height: 1; text-transform: uppercase; text-align: left; color: var(--soft); background: none; border: 0; padding: 16px 8px 10px; margin-left: -4%; cursor: pointer; }
+.st-names button:first-child { margin-left: 0; padding-left: 0; }
 .st-names button span { border-bottom: 2px solid transparent; padding-bottom: 5px; }
 .st-names button:hover,
 .st-names button[aria-pressed="true"] { color: var(--ink); }
@@ -553,13 +561,13 @@ body:has(.block.night) { overflow-x: clip; }
 /* while one strip is open the other names step back, so they do not read as labels of it */
 .st-names button { transition: opacity 0.35s; }
 .strata:is(.on-0, .on-1, .on-2, .on-3) .st-names button[aria-pressed="false"]:not(:hover) { opacity: 0.32; }
-.st-say { padding: 0 var(--gutter); color: var(--soft); font-size: 0.86rem; }
+.st-say { padding: 0; color: var(--soft); font-size: 0.86rem; }
 @media (max-width: 719px) {
   .st-stage { aspect-ratio: 4 / 5; }
   .st-stage img { object-position: 12% 50%; }
   .st-names button { min-height: 44px; font-size: 1.12rem; padding-block: 14px 10px; }
   .block.night > .row.keep figcaption { padding-inline: 8px 4px; }
-  .block.night > .row.keep > .item:first-child figcaption { padding-left: var(--gutter); }
+  .block.night > .row.keep > .item:first-child figcaption { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .strata { transition: none; } }
 
@@ -573,3 +581,17 @@ body:has(.block.night) { overflow-x: clip; }
 .play-letter:hover .pl-fire,
 .play-letter:focus-visible .pl-fire { opacity: 1; clip-path: inset(0 0 0 0); }
 @media (prefers-reduced-motion: reduce) { .play-letter svg, .pl-fire { transition: none; } }
+
+/* cinema: the opening film sits in a dark band across the window, whole on the first screen (Father, 2026-12-31) */
+body:has(.block.cinema) { overflow-x: clip; }
+.block.cinema > .row { max-width: 100%; justify-content: center; background: #000; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); }
+.block.cinema > .row > .item { flex: 0 0 auto; width: min(100%, calc(min(var(--h, 80vh), 82vh) * var(--r))); }
+.block.cinema figcaption { color: #97a8ab; margin: 0; padding: 9px 0 11px; }
+.block.cinema .item video { outline: 0; background: #000; }
+@media (max-width: 719px) {
+  .block.cinema > .row > .item { width: 100vw; margin-inline: calc(50% - 50vw); }
+  .block.cinema figcaption { padding-inline: var(--gutter); }
+}
+/* full screen on a wide monitor: the bars beside any film are black, not the page color */
+video:fullscreen { background: #000 !important; outline: 0 !important; }
+video:-webkit-full-screen { background: #000 !important; outline: 0 !important; }
