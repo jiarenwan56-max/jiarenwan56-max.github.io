@@ -3,16 +3,17 @@
 const YXM = (() => {
 // 顶点：位置、材质号、每块料的随机数、贴图坐标、法线、木纹方向
 const VS = `layout(location=0)in vec3 p;layout(location=1)in vec2 t;layout(location=2)in vec2 mv;layout(location=3)in vec4 nv;layout(location=4)in vec2 gv;
-uniform vec3 O,S;uniform mat4 VP;uniform vec4 BL,TP,TQ;uniform vec3 TT;uniform vec2 WF;out vec3 w;out vec2 uv;out vec3 nn;flat out int mi;flat out vec2 vc;flat out vec3 gr;
+uniform vec3 O,S;uniform mat4 VP;uniform vec4 BL,TP,TQ;uniform vec3 TT;uniform vec2 WF;out vec3 w,w0;out vec2 uv;out vec3 nn;flat out int mi;flat out vec2 vc;flat out vec3 gr;
 vec3 oct(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.);return normalize(v);}
-void main(){w=O+S*p;
+void main(){w=O+S*p;w0=w;   // w0：没动之前的位置，花纹按它取，才不会在动的东西上滑
+
 if(TP.w>.5){vec3 v=w-TP.xyz;v+=2.*cross(TQ.xyz,cross(TQ.xyz,v)+TQ.w*v);w=TP.xyz+v+TT;}   // 碰得动的小东西
 else if(BL.w>.5&&w.x>8.4){const vec2 d=vec2(.6,-.8);vec2 q=w.xy-vec2(8.99,9.62),c=w.xy-vec2(10.18,8.03);float s=dot(q,d),e=dot(q,vec2(.8,.6));   // 铜钟晃、撞木荡
-if(abs(e)<.13&&s>-.35&&s<1.30&&w.z>.44&&w.z<1.96){float k=clamp((1.90-w.z)/1.35,0.,1.);w.xy+=d*BL.x*k;w.z+=BL.x*BL.x*.37*k;}
+if(abs(e)<.13&&s>-.35&&s<1.30&&w.z>.44&&w.z<1.96){float k=clamp((1.80-w.z)/1.11,0.,1.);w.xy+=d*BL.x*k;w.z+=BL.x*BL.x*.37*k;}
 else if(dot(c,c)<.40&&w.z>.14&&w.z<1.87){float a=dot(c,d),h=w.z-1.87,cs=cos(BL.y),sn=sin(BL.y);w.xy+=d*(a*cs-h*sn-a);w.z=1.87+a*sn+h*cs;}}
 uv=t;nn=oct(nv.xy);gr=oct(gv);mi=int(mv.x+.5);if(mi==int(WF.x)&&abs(w.x)<8.&&w.y>-9.&&w.y<-.5&&w.z>-1.2&&w.z<4.5&&max(abs(nn.x),abs(nn.y))>.965)mi=int(WF.y);vc=vec2(mv.y/255.,max(nv.z,0.));gl_Position=VP*vec4(w,1.);}`;
 const HEAD = `precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;
-in vec3 w;in vec2 uv;in vec3 nn;flat in int mi;flat in vec2 vc;flat in vec3 gr;out vec4 o;
+in vec3 w,w0;in vec2 uv;in vec3 nn;flat in int mi;flat in vec2 vc;flat in vec3 gr;out vec4 o;
 uniform highp vec4 TP,TQ;uniform sampler2D TA,TS,GR,MT,K;uniform sampler2DArray TD,TN;uniform sampler3D LU;uniform sampler2DShadow H;uniform mat4 SM;uniform vec4 C;uniform float CS,BK;uniform vec3 SC;uniform float SK,DB,BI,SB;
 #if defined(PROP)||defined(RELIEF)
 uniform sampler2D PA,PN;
@@ -73,7 +74,7 @@ s=1./Sl.z;vec3 rc=triC(I2.w,p*s,b,s);float rl=L3(rc)/.20;vec3 r3=mix(rc,Ro.rgb*r
 float wd=Fa.a*smoothstep(260.,900.,L)*(1.-rock*.75),cn=gr1(p.xy/19.+.13,X.xy/19.,Y.xy/19.)*.6+gr1(p.xy/7.3,X.xy/7.3,Y.xy/7.3)*.4;c=mix(c,Fa.rgb*mix(.35,1.55,smoothstep(.32,.68,cn))*mix(.7,1.25,g4),wd);
 ro=mix(.95,.86,rock);nd=normalize(n+mix(vec3(d,0.)*Sl.w,dr*1.3,rock));c=mix(c,r3,rock);float sh=smoothstep(42.,80.,L)*(1.-smoothstep(500.,900.,L))*smoothstep(.75,.35,rock);if(sh>.01){vec2 q=p.xy/3.3,ic=floor(q);float bm=0.;vec3 bn=n,bc=c;for(int j=0;j<9;j++){vec2 g=ic+vec2(j%3-1,j/3-1),h=fract(sin(vec2(dot(g,vec2(127.1,311.7)),dot(g,vec2(269.5,183.3))))*43758.5453),e=(q-g-.15-.7*h)/(.3+.34*fract(h.x*17.3));float z=1.-dot(e,e)*mix(.75,1.5,g2)-.35*(gr1(p.xy/5.+h,X.xy/5.,Y.xy/5.)-.5);if(z>bm&&fract(h.y*31.7)<.25+.75*smoothstep(.3,.6,g3)){bm=z;float k=fract(h.x*53.1);bc=(k<.45?vec3(.27,.115,.03):k<.7?vec3(.32,.185,.05):k<.86?vec3(.13,.065,.03):vec3(.055,.068,.026))*mix(.7,1.25,fract(h.y*7.7));bn=normalize(vec3(e*1.1,.35+sqrt(z)));}}bm=smoothstep(.0,.12,bm)*sh;c=mix(c,bc*mix(.48,1.0,smoothstep(.0,.6,bn.z)),bm);nd=normalize(mix(nd,bn,bm*.9));}return sat(c);}`;
 const PROP = `vec3 mat(vec3 p,vec3 n0,vec3 fn,float L,out vec3 nd,out float ro,out float sp){
-vec4 Ti=M(0),D=M(1),R=M(2),Tp=M(3),I=M(8);sp=.35;vec3 n=texture(PN,uv).rgb*2.-1.;n=normalize(vec3(n.x,-n.y,n.z));if(TP.w>.5)n+=2.*cross(TQ.xyz,cross(TQ.xyz,n)+TQ.w*n);vec3 b=wt(n,6.);
+vec4 Ti=M(0),D=M(1),R=M(2),Tp=M(3),I=M(8);sp=.35;vec3 n=texture(PN,uv).rgb*2.-1.;n=normalize(vec3(n.x,-n.y,n.z));vec3 b=wt(n,6.);
 float g1=triG(p/D.w,b,1./D.w),g2=triG(p/(D.w*.23)+.37,b,1./(D.w*.23));vec4 pa=texture(PA,uv);float sh=1.-pa.a;vec3 c=pa.rgb;c*=c;c=mix(vec3(L3(c)),c,Ti.a)*Ti.rgb;
 float s=1./D.x;vec3 dc=triC(I.x,p*s,b,s);float dl=L3(dc)/D.z;c*=mix(1.,sat(dl*.9+.1)*1.1,D.y);c*=mix(.72,1.2,g1);vec3 dn=triN(I.y,p*s,b,s);
 float s2=s/.29;float d2=L3(triC(I.x,p.yxz*s2+.41,b.yxz,s2))/D.z;c*=mix(1.,sat(d2*.9+.1)*1.1,D.y*.75);dn+=.6*triN(I.y,p*s2+.41,b,s2);
@@ -83,10 +84,10 @@ if(tm>0.){float q=1./max(R.w,.1);c=mix(c,triC(I.z,p*q,b,q)*Tp.rgb,tm);ro=mix(ro,
 const LUTF = `vec3 lut(vec3 c){vec3 x=clamp((log2(max(c,0.)+.0009765625)+10.)/16.,0.,1.);return texture(LU,x*(32./33.)+.5/33.).rgb;}`;
 const PLIT = `uniform vec4 PL[4];uniform vec3 PW;vec3 plit(vec3 w,vec3 n){vec3 s=vec3(0.);for(int i=0;i<4;i++){float I=PL[i].w;if(I<=0.)continue;vec3 d=PL[i].xyz-w;float q=dot(d,d),k=max(1.-q/12.,0.);if(k<=0.)continue;float sh=d.z>0.?mix(.10,1.,smoothstep(.25,1.15,length(d.xy)/(d.z+.02))):1.;s+=PW*I*sh*k*k/(q+.02)*(max(dot(n,d)/sqrt(q+1e-5),0.)*.8+.2);}return s;}
 `;
-const MAIN = fog => `${LUTF}${fog}${PLIT}void main(){vec3 v3=w-E;float L=length(v3);vec3 V=-v3/L,dx=dFdx(w),dy=dFdy(w);X=vec3(dx.x,-dx.y,dx.z);Y=vec3(dy.x,-dy.y,dy.z);
+const MAIN = fog => `${LUTF}${fog}${PLIT}void main(){vec3 v3=w-E;float L=length(v3);vec3 V=-v3/L,dx=dFdx(w),dy=dFdy(w),rx=dFdx(w0),ry=dFdy(w0);X=vec3(rx.x,-rx.y,rx.z);Y=vec3(ry.x,-ry.y,ry.z);
 if(BK>.5&&!gl_FrontFacing){o=vec4(fog(vec3(.05,.04,.034),w),0.);return;}
-vec3 f=normalize(cross(dx,dy));if(dot(f,V)<0.)f=-f;vec3 n=normalize(nn);if(dot(n,f)<0.)n=-n;n=normalize(mix(n,f,.12));
-vec3 p=vec3(w.x,-w.y,w.z),nu=vec3(n.x,-n.y,n.z),fu=vec3(f.x,-f.y,f.z),nd;float ro,sp;vec3 al=mat(p,nu,fu,L,nd,ro,sp);nd.y=-nd.y;vec3 nb=n;
+vec3 f=normalize(cross(dx,dy)),f0=normalize(cross(rx,ry));if(dot(f,V)<0.){f=-f;f0=-f0;}vec3 n0=normalize(nn),n=n0;if(TP.w>.5)n+=2.*cross(TQ.xyz,cross(TQ.xyz,n)+TQ.w*n);if(dot(n,f)<0.){n=-n;n0=-n0;}n=normalize(mix(n,f,.12));n0=normalize(mix(n0,f0,.12));
+vec3 p=vec3(w0.x,-w0.y,w0.z),nu=vec3(n0.x,-n0.y,n0.z),fu=vec3(f0.x,-f0.y,f0.z),nd;float ro,sp;vec3 al=mat(p,nu,fu,L,nd,ro,sp);nd.y=-nd.y;if(TP.w>.5)nd+=2.*cross(TQ.xyz,cross(TQ.xyz,nd)+TQ.w*nd);vec3 nb=n;
 #ifdef RELIEF
 vec3 B=normalize(gr),t1=normalize(cross(abs(B.z)>.8?vec3(1.,0.,0.):vec3(0.,0.,1.),B)),t2=cross(B,t1);vec2 ab_=(vec2(texture(PA,uv).r,texture(PN,uv).r)*255.-128.)/127.;vec3 nr=normalize(t1*ab_.x+t2*ab_.y+B*sqrt(max(1.-dot(ab_,ab_),.02)));bool sb=abs(float(mi)-SB)<.5;nd=normalize(nr+(nd-n)*(sb?.08:.75));n=nr;
 #endif
