@@ -496,3 +496,80 @@ body.dark .item video { outline: 0; }
   .block.bleed > .row > .item { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .rl-stage canvas { transition: none; } }
+
+/* ---- a dark, full-width chapter on a white page, and one frame cut into its stages (Father, 2026-12-31) ---- */
+body:has(.block.night) { overflow-x: clip; }
+.block.night {
+  --paper: #0a1417;
+  --ink: #e9eeec;
+  --soft: #97a8ab;
+  --line: #24343a;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
+  padding-block: clamp(56px, 8vw, 124px) clamp(48px, 7vw, 108px);
+}
+.block.night h2 { font-size: clamp(3rem, 8.4vw, 8rem); line-height: 0.9; letter-spacing: -0.005em; }
+.block.night .note { margin-top: clamp(14px, 1.6vw, 22px); }
+.block.night figcaption { color: var(--soft); }
+.block.night .item video { outline: 0; }
+.block.night > .row + .row { margin-top: clamp(36px, 5.5vw, 88px); }
+/* textures: three sheets edge to edge */
+.block.night > .row.keep { gap: 3px; }
+.block.night > .row.keep > .item { flex: var(--r) 1 0px; width: auto; min-width: 0; }
+.block.night > .row.keep figcaption { padding-inline: 12px; }
+.block.night > .row.keep > .item:first-child figcaption { padding-left: var(--gutter); }
+.block.lead-block.bleed .item video { outline: 0; }
+.block.night > .strata + .row { margin-top: clamp(44px, 6.5vw, 104px); }
+
+@property --s1 { syntax: "<percentage>"; inherits: true; initial-value: 25%; }
+@property --s2 { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --s3 { syntax: "<percentage>"; inherits: true; initial-value: 75%; }
+.strata {
+  --lean: 3.2%;
+  width: 100vw;
+  margin: clamp(28px, 4vw, 60px) calc(50% - 50vw) 0;
+  transition: --s1 0.75s cubic-bezier(0.2, 0.75, 0.15, 1), --s2 0.75s cubic-bezier(0.2, 0.75, 0.15, 1), --s3 0.75s cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+.strata.wait { --s1: 104%; --s2: 108%; --s3: 112%; }
+.strata.on-0 { --s1: 82%; --s2: 88%; --s3: 94%; }
+.strata.on-1 { --s1: 6%; --s2: 88%; --s3: 94%; }
+.strata.on-2 { --s1: 6%; --s2: 12%; --s3: 94%; }
+.strata.on-3 { --s1: 6%; --s2: 12%; --s3: 18%; }
+.strata.intro { transition-duration: 1.5s; }
+.st-stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: var(--r); touch-action: pan-y; }
+.st-stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+.st-1 { clip-path: polygon(calc(var(--s1) + var(--lean)) 0, 120% 0, 120% 100%, calc(var(--s1) - var(--lean)) 100%); }
+.st-2 { clip-path: polygon(calc(var(--s2) + var(--lean)) 0, 120% 0, 120% 100%, calc(var(--s2) - var(--lean)) 100%); }
+.st-3 { clip-path: polygon(calc(var(--s3) + var(--lean)) 0, 120% 0, 120% 100%, calc(var(--s3) - var(--lean)) 100%); }
+.st-names { display: grid; grid-template-columns: repeat(4, 1fr); }
+.st-names button { font-family: var(--loud); font-size: clamp(1.15rem, 2vw, 1.9rem); line-height: 1; text-transform: uppercase; text-align: left; color: var(--soft); background: none; border: 0; padding: 18px 8px 12px; margin-left: -3.2vw; cursor: pointer; }
+.st-names button:first-child { margin-left: 0; padding-left: var(--gutter); }
+.st-names button span { border-bottom: 2px solid transparent; padding-bottom: 5px; }
+.st-names button:hover,
+.st-names button[aria-pressed="true"] { color: var(--ink); }
+.st-names button[aria-pressed="true"] span { border-bottom-color: currentColor; }
+/* while one strip is open the other names step back, so they do not read as labels of it */
+.st-names button { transition: opacity 0.35s; }
+.strata:is(.on-0, .on-1, .on-2, .on-3) .st-names button[aria-pressed="false"]:not(:hover) { opacity: 0.32; }
+.st-say { padding: 0 var(--gutter); color: var(--soft); font-size: 0.86rem; }
+@media (max-width: 719px) {
+  .st-stage { aspect-ratio: 4 / 5; }
+  .st-stage img { object-position: 12% 50%; }
+  .st-names button { min-height: 44px; font-size: 1.12rem; padding-block: 14px 10px; }
+  .block.night > .row.keep figcaption { padding-inline: 8px 4px; }
+  .block.night > .row.keep > .item:first-child figcaption { padding-left: var(--gutter); }
+}
+@media (prefers-reduced-motion: reduce) { .strata { transition: none; } }
+
+/* ---- Father: the play sign is the A of the title on its side (2026-12-31) ---- */
+.play-letter svg { display: block; width: clamp(44px, 7.2vw, 132px); height: auto; margin-top: 7%; overflow: visible; }
+.pl-line { fill: #e6e0d1; }
+.pl-fire { fill: #ffb27a; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 0.3s, clip-path 0.55s cubic-bezier(0.2, 0.75, 0.15, 1); }
+.play-letter svg { transition: filter 0.5s; }
+.play-letter:hover svg,
+.play-letter:focus-visible svg { filter: drop-shadow(0 0 22px rgba(255, 150, 80, 0.55)); }
+.play-letter:hover .pl-fire,
+.play-letter:focus-visible .pl-fire { opacity: 1; clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .play-letter svg, .pl-fire { transition: none; } }

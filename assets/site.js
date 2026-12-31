@@ -80,6 +80,11 @@
     b.className = 'play-cover';
     b.setAttribute('aria-label', 'Play the film, with sound');
     b.innerHTML = '<span class="play-dot" aria-hidden="true"></span><span class="play-word" aria-hidden="true">Play \u00b7 sound on</span>';
+    // Father: the A of the title lying on its side is the play sign, same weight, same flat-cut tip. It lights up under the mouse.
+    if (v.dataset.cover === 'letter') {
+      b.classList.add('play-letter');
+      b.innerHTML = '<svg viewBox="0 0 104 122" aria-hidden="true"><path class="pl-fire" d="M15 24.5L86.7 61L15 97.5Z"/><path class="pl-line" fill-rule="evenodd" d="M0 0L104 53 L104 69 L0 122ZM15 24.5L86.7 61L15 97.5Z"/></svg>';
+    }
     wrap.appendChild(b);
     b.addEventListener('click', () => {
       b.remove();
@@ -265,4 +270,52 @@ document.querySelectorAll('.deck').forEach((deck) => {
     near = true;
     sync();
   }
+});
+
+// Strata: one frame cut into its stages. The strip under the pointer (or the tapped one) opens; leaving evens them out.
+document.querySelectorAll('[data-strata]').forEach((box) => {
+  const stage = box.querySelector('.st-stage');
+  const btns = [...box.querySelectorAll('.st-names button')];
+  const n = btns.length;
+  let at = -1;
+  const edge = () => { const c = getComputedStyle(box); return [1, 2, 3].map((k) => parseFloat(c.getPropertyValue(`--s${k}`))); };
+  const open = (k) => {
+    if (k === at) return;
+    at = k;
+    box.classList.remove('wait', 'intro');
+    for (let i = 0; i < n; i++) box.classList.toggle(`on-${i}`, i === k);
+    btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+  };
+  // the edges lean: 3.2% to the right at the top, 3.2% to the left at the bottom
+  const under = (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100 - (1 - (2 * (e.clientY - r.top)) / r.height) * 3.2;
+    return edge().filter((s) => x > s).length;
+  };
+  // a mouse opens the strip whose quarter of the picture it is in, so sliding across opens all four in turn
+  const quarter = (e) => { const r = stage.getBoundingClientRect(); return Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n))); };
+  let touch = false;
+  stage.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+  stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') open(quarter(e)); });
+  // a finger opens the strip it lands on; tapping the open one closes it again
+  stage.addEventListener('click', (e) => { if (!touch) return; const k = under(e); open(k === at ? -1 : k); });
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') open(-1); });
+  btns.forEach((b, i) => {
+    b.addEventListener('click', () => open(i));
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(i); });
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  box.classList.add('wait');
+  const io = new IntersectionObserver(
+    (es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      if (at !== -1) return;
+      box.classList.add('intro');
+      box.classList.remove('wait');
+      setTimeout(() => box.classList.remove('intro'), 1600);
+    },
+    { threshold: 0.45 },
+  );
+  io.observe(stage);
 });
