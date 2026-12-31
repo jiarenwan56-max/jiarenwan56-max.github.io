@@ -307,9 +307,12 @@ document.querySelectorAll('[data-strata]').forEach((box) => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   box.classList.add('wait');
   const io = new IntersectionObserver(
-    (es) => {
+    async (es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      // on a slow connection, cut the frame open only when all four pictures are in (6 seconds at most)
+      const pics = [...stage.querySelectorAll('img')].map((m) => m.decode().catch(() => {}));
+      await Promise.race([Promise.all(pics), new Promise((r) => setTimeout(r, 6000))]);
       if (at !== -1) return;
       box.classList.add('intro');
       box.classList.remove('wait');
