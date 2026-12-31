@@ -80,10 +80,10 @@
     b.className = 'play-cover';
     b.setAttribute('aria-label', 'Play the film, with sound');
     b.innerHTML = '<span class="play-dot" aria-hidden="true"></span><span class="play-word" aria-hidden="true">Play \u00b7 sound on</span>';
-    // Father: the A of the title lying on its side is the play sign, same weight, same flat-cut tip. It lights up under the mouse.
+    // Father: the A of the title lying on its side is the play sign, with a sharp tip. It lights up under the mouse.
     if (v.dataset.cover === 'letter') {
       b.classList.add('play-letter');
-      b.innerHTML = '<svg viewBox="0 0 104 122" aria-hidden="true"><path class="pl-fire" d="M15 24.5L86.7 61L15 97.5Z"/><path class="pl-line" fill-rule="evenodd" d="M0 0L104 53 L104 69 L0 122ZM15 24.5L86.7 61L15 97.5Z"/></svg>';
+      b.innerHTML = '<svg viewBox="0 0 104 116" aria-hidden="true"><path class="pl-fire" d="M12 20.4L79.4 58 L12 95.6Z"/><path class="pl-line" fill-rule="evenodd" d="M0 0L104 58 L0 116ZM12 20.4L79.4 58 L12 95.6Z"/></svg>';
     }
     wrap.appendChild(b);
     b.addEventListener('click', () => {

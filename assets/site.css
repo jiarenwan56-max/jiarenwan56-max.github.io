@@ -564,7 +564,7 @@ body:has(.block.night) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .strata { transition: none; } }
 
 /* ---- Father: the play sign is the A of the title on its side (2026-12-31) ---- */
-.play-letter svg { display: block; width: clamp(44px, 7.2vw, 132px); height: auto; margin-top: 7%; overflow: visible; }
+.play-letter svg { display: block; width: clamp(32px, 4.6vw, 84px); height: auto; margin-top: 7%; overflow: visible; }
 .pl-line { fill: #e6e0d1; }
 .pl-fire { fill: #ffb27a; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 0.3s, clip-path 0.55s cubic-bezier(0.2, 0.75, 0.15, 1); }
 .play-letter svg { transition: filter 0.5s; }
