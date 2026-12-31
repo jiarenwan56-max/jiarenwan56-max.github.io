@@ -3,11 +3,13 @@
 const YXM = (() => {
 // 顶点：位置、材质号、每块料的随机数、贴图坐标、法线、木纹方向
 const VS = `layout(location=0)in vec3 p;layout(location=1)in vec2 t;layout(location=2)in vec2 mv;layout(location=3)in vec4 nv;layout(location=4)in vec2 gv;
-uniform vec3 O,S;uniform mat4 VP;uniform vec4 BL,TP,TQ;uniform vec3 TT;uniform vec2 WF;out vec3 w,w0;out vec2 uv;out vec3 nn;flat out int mi;flat out vec2 vc;flat out vec3 gr;
+uniform vec3 O,S;uniform mat4 VP;uniform vec4 BL,TP,TQ;uniform vec3 TT,RP[7];uniform vec2 WF;out vec3 w,w0;out vec2 uv;out vec3 nn;flat out int mi;flat out vec2 vc;flat out vec3 gr;
 vec3 oct(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.);return normalize(v);}
 void main(){w=O+S*p;w0=w;   // w0：没动之前的位置，花纹按它取，才不会在动的东西上滑
 
-if(TP.w>.5){vec3 v=w-TP.xyz;v+=2.*cross(TQ.xyz,cross(TQ.xyz,v)+TQ.w*v);w=TP.xyz+v+TT;}   // 碰得动的小东西
+if(TP.w>1.5){float t=(TP.z-w.z)/.0783333;if(t<=0.)w+=RP[0]-TP.xyz;else{t=min(t,6.);int i=min(int(t),5);float f=t-float(i);vec3 a=i>0?RP[i-1]:RP[0]+vec3(0.,0.,.0783333),b=RP[i],c=RP[i+1],e=i<5?RP[i+2]:2.*c-b;   // 麻绳：沿着 6 节的曲线弯
+vec3 C=.5*(2.*b+(c-a)*f+(2.*a-5.*b+4.*c-e)*f*f+(3.*b-a-3.*c+e)*f*f*f),T=normalize((c-a)+2.*(2.*a-5.*b+4.*c-e)*f+3.*(3.*b-a-3.*c+e)*f*f),v=vec3(w.xy-TP.xy,0.);vec4 r=normalize(vec4(T.y,-T.x,0.,1.-T.z));w=C+v+2.*cross(r.xyz,cross(r.xyz,v)+r.w*v);}}
+else if(TP.w>.5){vec3 v=w-TP.xyz;v+=2.*cross(TQ.xyz,cross(TQ.xyz,v)+TQ.w*v);w=TP.xyz+v+TT;}   // 碰得动的小东西
 else if(BL.w>.5&&w.x>8.4){const vec2 d=vec2(.6,-.8);vec2 q=w.xy-vec2(8.99,9.62),c=w.xy-vec2(10.18,8.03);float s=dot(q,d),e=dot(q,vec2(.8,.6));   // 铜钟晃、撞木荡
 if(abs(e)<.13&&s>-.35&&s<1.30&&w.z>.44&&w.z<1.96){float k=clamp((1.80-w.z)/1.11,0.,1.);w.xy+=d*BL.x*k;w.z+=BL.x*BL.x*.37*k;}
 else if(dot(c,c)<.40&&w.z>.14&&w.z<1.87){float a=dot(c,d),h=w.z-1.87,cs=cos(BL.y),sn=sin(BL.y);w.xy+=d*(a*cs-h*sn-a);w.z=1.87+a*sn+h*cs;}}
